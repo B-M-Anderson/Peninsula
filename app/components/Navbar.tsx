@@ -141,7 +141,7 @@ export default function Navbar() {
           </span>
 
           {/* Phones: JewelBot is its logo in the bar instead of a line in the menu. */}
-          <Link href="/chess" aria-label="JewelBot" aria-current={pathname === "/chess" ? "page" : undefined} className="nav-jewel md:hidden flex-shrink-0 grid place-items-center -my-1">
+          <Link href="/chess" aria-label="JewelBot" aria-current={pathname === "/chess" || pathname.startsWith("/chess/") ? "page" : undefined} className="nav-jewel md:hidden flex-shrink-0 grid place-items-center -my-1">
             <span aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="thumb-light" src="/thumbnails/jewel.png" alt="" width={30} height={30} />

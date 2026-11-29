@@ -92,19 +92,39 @@ export type ChessGame = {
 };
 
 /** Jewel's own search report. `cp` (hundredths of a pawn) and `mate` are from White's side. */
-export type ChessSearch = { depth: number; cp: number | null; mate: number | null };
+export type ChessSearch = {
+  depth: number;
+  cp: number | null;
+  mate: number | null;
+  /** One entry per depth; `ms` counts from the start of the search. */
+  depths?: Array<{ depth: number; ms: number; cp: number | null; mate: number | null }>;
+};
 
-export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null };
+/** How long JewelBot meant to think. `wantedMs` is its own time rule; `budgetMs` is that after the site's cap. */
+export type ChessTiming = { mode: "fixed" | "clock"; budgetMs: number; wantedMs: number; clockMs?: number; incrementMs?: number };
+
+export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null; timing?: ChessTiming };
 
 export type ChessMoveResponse =
   /** `reply.by: "random"` means Jewel could not answer and a random legal move stood in. */
-  | ({ ok: true; reply: ChessReply | null } & ChessGame)
-  | { ok: false; error: string; offline?: boolean };
+  | ({ ok: true; reply: ChessReply | null; tally?: { version: string; record: ChessRecord } } & ChessGame)
+  | { ok: false; error: string; offline?: boolean; full?: boolean };
+
+/** JewelBot's results on this site, kept by the desktop. `recent` is oldest first. */
+export type ChessRecord = { wins: number; losses: number; draws: number; recent: Array<"W" | "L" | "D">; since: string | null };
+
+/** A version that can be played. Each keeps its own record. */
+export type ChessVersion = { version: string; current: boolean; commit: string | null; committedAt: string | null; record: ChessRecord };
 
 export type ChessStatusResponse = {
   online: boolean;
+  /** Newest first. */
+  versions?: ChessVersion[];
+  /** Games under way on the desktop, and the most it will run at once. */
+  boards?: { playing: number; cap: number };
   engine?: { state: "idle" | "starting" | "ready" | "missing" | "failed"; name: string | null; error: string | null };
   build?: {
+    version?: string | null;
     commit: string | null;
     message: string | null;
     committedAt: string | null;

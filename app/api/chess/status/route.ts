@@ -16,7 +16,7 @@ export async function GET() {
     const r = await chessNode("/status", {}, 6000);
     if (!r.ok) throw new Error(String(r.status));
     const s = (await r.json()) as Omit<ChessStatusResponse, "online">;
-    return NextResponse.json({ online: true, engine: s.engine, build: s.build } satisfies ChessStatusResponse, { headers: SHARED_CACHE });
+    return NextResponse.json({ online: true, engine: s.engine, build: s.build, versions: s.versions, boards: s.boards } satisfies ChessStatusResponse, { headers: SHARED_CACHE });
   } catch {
     return NextResponse.json({ online: false, note: "the desktop is off or unreachable" } satisfies ChessStatusResponse, { headers: SHARED_CACHE });
   }

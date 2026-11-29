@@ -1,0 +1,141 @@
+/* /chess/read — "How JewelBot works" as an article: one column, headings, and
+   figures set into the text. Colours come from the site's semantic aliases; the
+   boards take theirs from the --ch-* variables in chess.css. */
+
+.ar-page { display: flex; flex-direction: column; gap: var(--space-7); }
+.ar-page > p { margin: 0; }
+
+.ar { color: var(--text-body); font-size: var(--text-md); line-height: 1.68; overflow-wrap: break-word; }
+.ar p, .ar ul, .ar ol, .ar blockquote { margin: 0 0 1.1em; }
+.ar ul { padding-left: 1.3em; list-style: disc; }
+.ar ol { padding-left: 1.5em; list-style: decimal; }
+.ar li { margin-bottom: 0.4em; }
+.ar blockquote { padding-left: var(--space-5); border-left: 2px solid var(--border-default); color: var(--text-muted); }
+.ar strong { font-weight: 600; color: var(--text-strong); }
+.ar a { color: var(--text-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ar a:hover { color: var(--text-strong); }
+.ar code { font-family: var(--font-mono); font-size: 0.86em; }
+.ar h2 { margin: 2.2em 0 0.6em; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; color: var(--text-strong); text-wrap: balance; }
+.ar h3 { margin: 1.8em 0 0.5em; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; color: var(--text-strong); }
+.ar h2, .ar h3 { scroll-margin-top: 88px; }
+
+.ar-lede { font-size: clamp(18px, 1vw + 14px, 20px); line-height: 1.6; }
+.ar-lede p:last-child { margin-bottom: 0; }
+
+.ar .ar-contents { margin: var(--space-6) 0 0; padding: var(--space-4) 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); font-size: var(--text-sm); line-height: 1.5; }
+.ar .ar-contents ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--space-7); }
+.ar .ar-contents li { margin: 0; padding: 3px 0; break-inside: avoid; }
+.ar .ar-contents a { color: var(--text-muted); text-decoration: none; }
+.ar .ar-contents a:hover { color: var(--text-strong); text-decoration: underline; }
+@media (max-width: 519px) {
+  .ar .ar-contents ol { columns: 1; }
+}
+
+.ar-table { overflow-x: auto; margin: 0 0 1.4em; }
+.ar-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.ar-table th, .ar-table td { padding: var(--space-2) var(--space-4) var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.ar-table th:last-child, .ar-table td:last-child { padding-right: 0; }
+.ar-table th { font-weight: 600; color: var(--text-strong); border-bottom-color: var(--border-default); }
+
+.ar-code { overflow-x: auto; margin: 0 0 1.4em; padding: var(--space-4); background: var(--surface-sunken); font-size: var(--text-sm); line-height: 1.5; }
+
+/* ---- figures --------------------------------------------------------------- */
+
+.ar-figure { margin: var(--space-7) auto var(--space-8); max-width: 400px; }
+.ar-figure-wide { max-width: 100%; }
+.ar-figure figcaption { margin-top: var(--space-3); font-size: var(--text-sm); line-height: 1.55; color: var(--text-muted); }
+
+/* The board borrows the .ch class for its colours; undo the play page's layout. */
+.ar .ar-board.ch { position: relative; display: block; gap: 0; width: 100%; aspect-ratio: 1; }
+.ar-board > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ar-light { fill: var(--ch-light, #eeeed2); }
+.ar-dark { fill: var(--ch-dark, #769656); }
+.ar-last { fill: var(--ch-last, rgba(246, 234, 92, 0.5)); }
+.ar-board > svg.ar-badges { z-index: 4; pointer-events: none; }
+.ar-badges circle { fill: #fff; stroke: #1e2a17; stroke-width: 0.045; }
+.ar-badges text { fill: #1e2a17; font-family: var(--font-body); font-size: 0.32px; font-weight: 600; text-anchor: middle; }
+
+/* ---- the step-through viewer ----------------------------------------------- */
+
+.ar-stage:focus-visible { outline: 3px solid var(--border-accent); outline-offset: 3px; }
+.ar-controls { display: grid; grid-template-columns: 1fr 2fr 2fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.ar-controls button { min-height: 42px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: transparent; color: var(--text-strong); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.ar-controls button:hover { border-color: var(--border-accent); }
+.ar-controls button[aria-disabled="true"] { border-color: var(--border-subtle); cursor: default; opacity: 0.45; }
+.ar-controls button:focus-visible, .ar-line button:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+.ar ol.ar-line { display: flex; flex-wrap: wrap; gap: 2px var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.ar .ar-line li { display: flex; align-items: center; gap: 2px; margin: 0; color: var(--text-faint); }
+.ar .ar-line li:has(> span):not(:first-child) { margin-left: var(--space-2); }
+.ar-line button { min-height: 28px; padding: 1px 5px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-body); font: inherit; cursor: pointer; }
+.ar-line button:hover { background: var(--surface-sunken); }
+.ar-line button[aria-current="step"] { background: var(--text-strong); color: var(--surface-page); }
+.ar-notes { display: grid; margin-top: var(--space-3); font-size: var(--text-sm); line-height: 1.55; color: var(--text-strong); }
+.ar .ar-notes p { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.ar .ar-notes p[data-on="true"] { visibility: visible; }
+.ar-stepper + figcaption { padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
+.ar .ar-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- search tree ----------------------------------------------------------- */
+
+.ar-tree { display: block; width: 100%; max-width: 500px; height: auto; margin: 0 auto; }
+.ar-tree text { fill: var(--text-strong); font-family: var(--font-body); font-size: 13px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.ar-tree text.ar-small { fill: var(--text-muted); font-size: 13px; }
+.ar-tree .ar-edge { stroke: var(--text-faint); stroke-width: 1; }
+.ar-tree .ar-edge.ar-pick { stroke: var(--text-strong); stroke-width: 2.5; }
+.ar-tree circle, .ar-tree .ar-node { fill: var(--surface-page); stroke: var(--text-faint); stroke-width: 1; }
+.ar-tree .ar-node.ar-pick { stroke: var(--text-strong); stroke-width: 2.5; }
+.ar-tree .ar-skipped circle { stroke-dasharray: 3 3; opacity: 0.65; }
+.ar-tree .ar-skipped line { stroke-dasharray: 3 3; opacity: 0.55; }
+.ar-tree .ar-skipped text { fill: var(--text-faint); }
+
+/* ---- bitboards ------------------------------------------------------------- */
+
+.ar-and { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.ar-bits { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-width: 0; }
+.ar-bits svg { display: block; width: 100%; height: auto; }
+.ar-bits rect { fill: transparent; stroke: var(--border-subtle); stroke-width: 1; }
+.ar-bits text { fill: var(--text-faint); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+.ar-bits [data-on="true"] rect { fill: var(--text-strong); stroke: var(--text-strong); }
+.ar-bits [data-on="true"] text { fill: var(--surface-page); font-weight: 500; }
+.ar-bits-title { font-size: var(--text-sm); line-height: 1.35; color: var(--text-strong); text-align: center; }
+.ar .ar-bits code { font-size: var(--text-3xs); color: var(--text-muted); }
+.ar-op { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-muted); text-align: center; }
+@media (max-width: 559px) {
+  .ar-and { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .ar-bits { width: min(100%, 192px); }
+}
+
+/* ---- the 16-bit move ------------------------------------------------------- */
+
+.ar .ar-word { display: flex; gap: 6px; margin: 0; }
+.ar-word div { flex-basis: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; text-align: center; }
+.ar-word dt { font-size: var(--text-sm); color: var(--text-strong); }
+.ar-word dd { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.ar-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--text-faint); }
+.ar-cells span { padding: var(--space-2) 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.3; color: var(--text-strong); }
+.ar-cells span + span { border-left: 1px solid var(--border-default); }
+.ar-means { font-size: var(--text-xs); line-height: 1.4; color: var(--text-muted); }
+
+/* ---- time per depth -------------------------------------------------------- */
+
+.ar-time { width: 100%; border-collapse: collapse; font-size: var(--text-xs); line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--text-body); }
+.ar-time th, .ar-time td { padding: 3px 0 3px var(--space-3); text-align: right; white-space: nowrap; width: 1%; }
+.ar-time th:first-child { padding-left: 0; text-align: left; }
+.ar-time thead th { font-weight: 600; color: var(--text-strong); border-bottom: 1px solid var(--border-default); }
+.ar-time th:nth-child(2), .ar-time td:nth-child(2) { width: auto; }
+.ar-track { position: relative; display: block; height: 18px; }
+.ar-track i { position: absolute; top: 4px; bottom: 4px; display: block; }
+.ar-spent { min-width: 2px; background: var(--text-accent); }
+.ar-spent[data-over="true"] { background: var(--status-wip); }
+.ar-track i.ar-expected { top: 1px; bottom: 1px; z-index: 1; border: 1px dashed var(--text-strong); }
+.ar-track i.ar-limit { top: -3px; bottom: -3px; width: 2px; margin-left: -2px; background: var(--text-strong); }
+.ar ul.ar-key { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--text-xs); line-height: 1.6; color: var(--text-muted); }
+.ar .ar-key li { margin: 0; }
+.ar-key i { display: inline-block; margin-right: 6px; vertical-align: middle; }
+.ar-key i.ar-limit { width: 2px; height: 12px; margin: 0 12px 0 6px; background: var(--text-strong); }
+.ar-key i.ar-expected { width: 20px; height: 10px; border: 1px dashed var(--text-strong); }
+
+/* ---- the end of the page --------------------------------------------------- */
+
+.ar-end { padding-top: var(--space-7); border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); }
+.ar-end p { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-7); }

@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
-import { Copy, FlipVertical2, Flag, Undo2, Volume2, VolumeX } from "lucide-react";
+import { Copy, FlipVertical2, Flag, Plus, RotateCcw, Undo2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "../components/ui";
 import { json, type ChessGame, type ChessMoveResponse, type ChessReply, type ChessStatusResponse } from "../lib/api-types";
 import Annotations, { markColor, toggleMark, type BoardMark } from "./Annotations";
 import { usePieceMotion } from "./usePieceMotion";
+import Thinking from "./Thinking";
+import { findVersion, versionName } from "./version";
+import { noteTally } from "./status";
+import { Tally } from "./Record";
+import { SOUND_KEY, clockText, freshGame, isOver, outcomeText, read, storeSaved, write, type Clocks, type Color, type Saved } from "./game";
 import { applyMove, material, parseFen, premoveTargets, sqIndex, sqName, type Squares } from "./board";
 import "./chess.css";
 
@@ -14,54 +20,12 @@ import "./chess.css";
 // premove). Every move goes to /api/chess/move with the whole game so far; the
 // desktop node checks it, answers, and sends back the new position.
 
-type Color = "white" | "black";
-
-const START_LEGAL = [
-  "a2a3", "a2a4", "b2b3", "b2b4", "c2c3", "c2c4", "d2d3", "d2d4", "e2e3", "e2e4",
-  "f2f3", "f2f4", "g2g3", "g2g4", "h2h3", "h2h4", "b1a3", "b1c3", "g1f3", "g1h3",
-];
-const START: ChessGame = {
-  fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-  moves: [],
-  san: [],
-  turn: "white",
-  check: false,
-  legal: START_LEGAL,
-  outcome: { over: false, result: null, reason: null },
-};
-
 const NAME: Record<string, string> = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
 const PREMOVE_PAUSE_MS = 350; // long enough to see Jewel's move before yours goes
 const DRAG_SLOP = 5;
-
-// ---- saved game and preferences (this browser only) -------------------------
-
-type Saved = { game: ChessGame; player: Color; flipped: boolean; resigned: boolean; reply: ChessReply | null };
-const SAVE_KEY = "chess-game";
-const SOUND_KEY = "chess-sound";
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // storage blocked: the game just won't survive a refresh
-  }
-}
-function loadSaved(): Saved | null {
-  try {
-    const s = JSON.parse(read(SAVE_KEY) ?? "null") as Saved | null;
-    return s && Array.isArray(s.game?.moves) && Array.isArray(s.game?.legal) ? s : null;
-  } catch {
-    return null;
-  }
-}
+/** The least a reply takes to appear, so a quick move can still be followed. */
+const MIN_REPLY_MS = 450;
+const FOLD_KEY = "chess-open-";
 
 let audio: AudioContext | null = null;
 /** A short wooden knock; a capture sits lower. */
@@ -84,57 +48,13 @@ function knock(capture: boolean) {
   }
 }
 
-// ---- words ------------------------------------------------------------------
-
-function outcomeText(game: ChessGame, player: Color): string {
-  const o = game.outcome;
-  if (!o.over) return "";
-  if (o.reason === "checkmate") return o.winner === player ? "Checkmate. You beat JewelBot." : "Checkmate. JewelBot wins.";
-  const why: Record<string, string> = {
-    stalemate: "stalemate",
-    insufficient_material: "insufficient material",
-    threefold_repetition: "threefold repetition",
-    fivefold_repetition: "fivefold repetition",
-    fifty_moves: "the fifty-move rule",
-    seventyfive_moves: "the seventy-five-move rule",
-  };
-  return `Draw by ${why[o.reason ?? ""] ?? "rule"}.`;
-}
-
 function engineNote(status: ChessStatusResponse | null): string {
   if (!status) return "Checking on the desktop…";
   if (!status.online) {
-    return status.note === "not set up yet"
-      ? "The board isn't connected to the desktop yet."
-      : "The desktop that runs JewelBot is off right now, so the board can't take moves.";
+    return status.note === "not set up yet" ? "The board isn't connected to the desktop yet." : "The desktop that runs JewelBot is off right now, so the board can't take moves.";
   }
   if (!status.build?.playable) return "The current build can't choose moves yet, so random legal moves stand in.";
-  return `Running build ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
-}
-
-function Thinking({ reply }: { reply: ChessReply | null }) {
-  const s = reply?.search;
-  if (!reply) return <p className="ch-note">After each reply, JewelBot&rsquo;s own search report shows up here.</p>;
-  if (reply.by === "random") return <p className="ch-note">JewelBot couldn&rsquo;t answer, so {reply.san} was picked at random.</p>;
-  if (!s) return <p className="ch-note">{reply.san}: no search report for this move (it may have been the only legal one).</p>;
-  const pawns = (s.cp ?? 0) / 100;
-  const share = s.mate !== null ? (s.mate > 0 ? 1 : 0) : 0.5 + Math.max(-0.5, Math.min(0.5, pawns / 18));
-  const verdict =
-    s.mate !== null
-      ? `It sees a forced mate for ${s.mate > 0 ? "White" : "Black"}.`
-      : s.cp === 0
-        ? "By its count, the position is even."
-        : `By its count, ${pawns > 0 ? "White" : "Black"} is ahead by ${Math.abs(pawns).toFixed(Math.abs(pawns) % 1 ? 1 : 0)}.`;
-  return (
-    <>
-      <p className="ch-note">
-        Played <strong>{reply.san}</strong> after looking {s.depth} half-moves ahead, in {(reply.ms / 1000).toFixed(1)} s. {verdict}
-      </p>
-      <div className="ch-eval" role="img" aria-label={verdict}>
-        <span style={{ width: `${share * 100}%` }} />
-      </div>
-    </>
-  );
+  return `The desktop's current build is ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
 }
 
 function Taken({ types, color, ahead }: { types: string[]; color: "w" | "b"; ahead: number }) {
@@ -150,40 +70,29 @@ function Taken({ types, color, ahead }: { types: string[]; color: "w" | "b"; ahe
 
 // ---- the board ---------------------------------------------------------------
 
-export default function ChessClient() {
-  // The saved game only exists in the browser, so the board mounts again once
-  // hydrated and starts from it. The server render is a fresh board.
-  const hydrated = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  // Asked for here, above the part that mounts twice, so it's one request per visit.
-  const [status, setStatus] = useState<ChessStatusResponse | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch("/api/chess/status")
-      .then(json<ChessStatusResponse>)
-      .then((st) => live && setStatus(st))
-      .catch(() => live && setStatus({ online: false, note: "unreachable" }));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return <Game status={status} key={hydrated ? "client" : "server"} saved={hydrated ? loadSaved() : null} soundOn={hydrated && read(SOUND_KEY) === "1"} />;
-}
-
 type Drag = { from: number; x: number; y: number; startX: number; startY: number; size: number; moved: boolean; wasSelected: boolean };
 
-function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolean; status: ChessStatusResponse | null }) {
-  const [game, setGame] = useState<ChessGame>(saved?.game ?? START);
-  const [player, setPlayer] = useState<Color>(saved?.player ?? "white");
-  const [flipped, setFlipped] = useState(saved?.flipped ?? false);
-  const [resigned, setResigned] = useState(saved?.resigned ?? false);
-  const [lastReply, setLastReply] = useState<ChessReply | null>(saved?.reply ?? null);
+type Props = {
+  saved: Saved;
+  soundOn: boolean;
+  status: ChessStatusResponse | null;
+  onNewGame: () => void;
+  onRematch: (game: Saved) => void;
+};
+
+export default function ChessClient({ saved, soundOn, status, onNewGame, onRematch }: Props) {
+  const [game, setGame] = useState<ChessGame>(saved.game);
+  const { player, tc } = saved;
+  const [flipped, setFlipped] = useState(saved.flipped);
+  const [resigned, setResigned] = useState(saved.resigned);
+  const [flagged, setFlagged] = useState<Color | null>(saved.flagged);
+  const [clocks, setClocks] = useState<Clocks>(saved.clocks);
+  /** True only while the desktop is searching: JewelBot's clock runs then. */
+  const [thinking, setThinking] = useState(false);
+  const [lastReply, setLastReply] = useState<ChessReply | null>(saved.reply);
   /** Moves shown on the board that the node hasn't answered yet. */
-  const [pending, setPending] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string | null>(saved.pending);
+  const [busy, setBusy] = useState(saved.waiting);
   const [premoves, setPremoves] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -194,25 +103,79 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
   const [sound, setSound] = useState(soundOn);
   const [copied, setCopied] = useState(false);
-  const [focusSq, setFocusSq] = useState<number>(sqIndex("e2"));
+  /** Which side panels are open; remembered in this browser. */
+  const [folds, setFolds] = useState(() => ({ thinking: read(FOLD_KEY + "thinking") !== "0", moves: read(FOLD_KEY + "moves") !== "0" }));
+  /** Waiting on "Resign this game?": from the Resign button, or on the way to a new game. */
+  const [asking, setAsking] = useState<"resign" | "new" | null>(null);
+  const [focusSq, setFocusSq] = useState<number>(sqIndex(saved.player === "white" ? "e2" : "e7"));
 
   const gameId = useRef(0);
   const queue = useRef<string[]>([]); // the same list as `premoves`, readable when a reply lands
   const soundRef = useRef(soundOn);
   const boardRef = useRef<HTMLDivElement>(null);
   const droppedOn = useRef<number | null>(null);
+  const keepRef = useRef<HTMLSpanElement>(null);
+  /** Everything worth keeping, readable when a reply lands or the page closes. */
+  const record = useRef<Saved>(saved);
+  const time = useRef<Clocks>({ ...saved.clocks });
 
+  // A reply was owed when the page was last closed (or you're Black and the game is new).
+  const sendRef = useRef<() => void>(() => {});
+  const reportRef = useRef<(moves: string[], end: "player-timeout") => void>(() => {});
   useEffect(() => {
     const ids = gameId;
+    const owed = saved.waiting && !isOver(saved) ? window.setTimeout(() => sendRef.current(), 0) : undefined;
+    const keep = () => storeSaved({ ...record.current, clocks: { ...time.current } });
+    keep();
+    window.addEventListener("pagehide", keep);
     return () => {
+      window.clearTimeout(owed);
+      window.removeEventListener("pagehide", keep);
       ids.current += 1; // drop anything still in flight
+      keep();
     };
-  }, []);
+  }, [saved]);
 
   const myColor = player === "white" ? "w" : "b";
-  const bottom: Color = flipped ? (player === "white" ? "black" : "white") : player;
-  const over = game.outcome.over || resigned;
+  const opponent = findVersion(status, saved.version);
+  const theirName: Color = player === "white" ? "black" : "white";
+  const bottom: Color = flipped ? theirName : player;
+  const over = game.outcome.over || resigned || flagged !== null;
   const myTurn = !over && !busy && game.turn === player;
+  const running: Color | null = !tc || over ? null : thinking ? theirName : myTurn && game.moves.length > 0 ? player : null;
+
+  useEffect(() => {
+    if (!running) return;
+    let last = performance.now();
+    const startedWith = time.current[running];
+    let spent = 0;
+    let ticks = 0;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      spent += now - last;
+      last = now;
+      const left = Math.max(0, startedWith - spent);
+      // JewelBot is only charged what the desktop reports; this display is an estimate.
+      if (running === player) {
+        time.current = { ...time.current, [running]: left };
+        if (++ticks % 20 === 0) storeSaved({ ...record.current, clocks: { ...time.current } });
+      }
+      setClocks({ ...time.current, [running]: left });
+      if (running === player && left <= 0) {
+        gameId.current += 1;
+        queue.current = [];
+        setPremoves([]);
+        setSelected(null);
+        setDrag(null);
+        setPromo(null);
+        setFlagged(player);
+        record.current = { ...record.current, flagged: player, waiting: false, clocks: { ...time.current } };
+        storeSaved(record.current);
+        reportRef.current(record.current.game.moves, "player-timeout");
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [running, player]);
   const premoving = !over && busy;
   const canAct = myTurn || premoving;
 
@@ -241,51 +204,88 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
   }
 
   function persist(next: Partial<Saved>) {
-    write(SAVE_KEY, JSON.stringify({ game, player, flipped, resigned, reply: lastReply, ...next } satisfies Saved));
+    record.current = { ...record.current, ...next, clocks: { ...time.current } };
+    storeSaved(record.current);
   }
 
-  async function ask(moves: string[], reply: boolean): Promise<ChessMoveResponse> {
+  function clockFor() {
+    if (!tc) return undefined;
+    // At least 1 ms, so a clock that has just run out is still a valid number.
+    const ms = (c: Color) => Math.max(1, Math.round(time.current[c]));
+    return { wtime: ms("white"), btime: ms("black"), winc: tc.incMs, binc: tc.incMs };
+  }
+
+  async function ask(moves: string[], reply: boolean, end?: "resign" | "player-timeout" | "jewel-timeout"): Promise<ChessMoveResponse> {
     const r = await fetch("/api/chess/move", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ moves, reply }),
+      body: JSON.stringify({ moves, reply, clock: reply ? clockFor() : undefined, game: saved.id, end, version: saved.version ?? undefined }),
+      keepalive: Boolean(end), // still sent if the visitor leaves right away
     });
-    return json<ChessMoveResponse>(r);
+    const data = await json<ChessMoveResponse>(r);
+    if (data.ok) noteTally(data.tally);
+    return data;
   }
 
-  function fail(message: string) {
+  function fail(message: string, keepOwed = false) {
+    setThinking(false);
     setPending(null);
+    if (!keepOwed) persist({ waiting: false, pending: null });
     setQueue([]);
     setSelected(null);
     setBusy(false);
     setError(message);
   }
 
-  /** `who` is passed in because a premove or a new game runs before state has re-rendered. */
-  async function send(moves: string[], mine: string | null, who: Color, id: number) {
+  /** `moves` includes your newest move, `mine`; both are saved until the desktop confirms them. */
+  async function send(moves: string[], mine: string | null, id: number) {
     setBusy(true);
+    setThinking(true);
     setError(null);
     setPending(mine);
+    persist({ waiting: true, pending: mine });
+    const started = performance.now();
     let data: ChessMoveResponse;
     try {
       data = await ask(moves, true);
+      const early = MIN_REPLY_MS - (performance.now() - started);
+      if (early > 0) await new Promise((done) => window.setTimeout(done, early));
     } catch {
-      if (id === gameId.current) fail("Couldn't reach the board. Check your connection and try that move again.");
+      if (id === gameId.current) {
+        if (mine && tc && record.current.game.moves.length) {
+          // the increment is added again when the move is re-sent
+          time.current = { ...time.current, [player]: Math.max(0, time.current[player] - tc.incMs) };
+          setClocks({ ...time.current });
+        }
+        fail("Couldn't reach the board. Check your connection and try that move again.", true);
+      }
       return;
     }
-    if (id !== gameId.current) return; // a new game or takeback happened while this one was thinking
+    if (id !== gameId.current) return; // resigned, a new game, or the page moved on while this one was thinking
     if (!data.ok) {
       fail(data.error);
       return;
     }
+    setThinking(false);
     setGame(data);
     setPending(null);
     setLastReply(data.reply);
-    persist({ game: data, player: who, resigned: false, reply: data.reply });
+    let ranOut: Color | null = null;
+    if (tc && data.reply) {
+      const left = time.current[theirName] - data.reply.ms;
+      if (left <= 0) ranOut = theirName;
+      time.current = { ...time.current, [theirName]: left <= 0 ? 0 : left + tc.incMs };
+      setClocks({ ...time.current });
+    }
+    if (ranOut) {
+      setFlagged(ranOut);
+      void ask(data.moves, false, "jewel-timeout").catch(() => {});
+    }
+    persist({ game: data, reply: data.reply, waiting: false, pending: null, flagged: ranOut });
     if (data.reply && soundRef.current) knock(data.reply.san.includes("x"));
 
     const next = queue.current[0];
-    if (!next || data.outcome.over) {
+    if (!next || data.outcome.over || ranOut) {
       setQueue([]);
       setSelected(null);
       setBusy(false);
@@ -303,8 +303,15 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
       }
       setQueue(queue.current.slice(1));
       if (soundRef.current) knock(false);
-      void send([...data.moves, head], head, who, id);
+      addIncrement();
+      void send([...data.moves, head], head, id);
     }, PREMOVE_PAUSE_MS);
+  }
+
+  function addIncrement() {
+    if (!tc || !record.current.game.moves.length) return;
+    time.current = { ...time.current, [player]: time.current[player] + tc.incMs };
+    setClocks({ ...time.current });
   }
 
   /** Your move or premove from `from` to `to`. `dragged` skips the slide: you already carried it there. */
@@ -328,7 +335,8 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
     setSelected(null);
     droppedOn.current = dragged ? sqIndex(uci.slice(2, 4)) : null;
     if (soundRef.current) knock(Boolean(parseFen(game.fen)[sqIndex(uci.slice(2, 4))]));
-    void send([...game.moves, uci], uci, player, gameId.current);
+    addIncrement();
+    void send([...game.moves, uci], uci, gameId.current);
   }
 
   function reset() {
@@ -342,24 +350,13 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
     setMarks([]);
     setError(null);
     setBusy(false);
+    setThinking(false);
     setCopied(false);
-  }
-
-  function newGame(color: Color) {
-    reset();
-    setGame(START);
-    setPlayer(color);
-    setFlipped(false);
-    setResigned(false);
-    setLastReply(null);
-    setFocusSq(sqIndex(color === "white" ? "e2" : "e7"));
-    persist({ game: START, player: color, flipped: false, resigned: false, reply: null });
-    if (color === "black") void send([], null, color, gameId.current);
   }
 
   // Back to your previous turn: your move and JewelBot's answer to it.
   const takebackTo = game.moves.length - (game.turn === player ? 2 : 1);
-  const canTakeBack = !busy && takebackTo >= (player === "white" ? 0 : 1);
+  const canTakeBack = !tc && !busy && takebackTo >= (player === "white" ? 0 : 1);
 
   async function takeBack() {
     reset();
@@ -371,6 +368,7 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
       if (!data.ok) return fail(data.error);
       setGame(data);
       setResigned(false);
+      record.current = { ...record.current, game: data };
       setLastReply(null);
       setBusy(false);
       persist({ game: data, resigned: false, reply: null });
@@ -382,7 +380,8 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
   function resign() {
     reset();
     setResigned(true);
-    persist({ resigned: true });
+    persist({ resigned: true, waiting: false, pending: null });
+    void ask(game.moves, false, "resign").catch(() => {});
   }
 
   function cancelPremoves() {
@@ -491,17 +490,39 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
     boardRef.current?.querySelector<HTMLButtonElement>(`[data-sq="${next}"]`)?.focus();
   }
 
+  useEffect(() => {
+    if (asking) keepRef.current?.querySelector("button")?.focus();
+  }, [asking]);
+
+  /** There's a game to lose once you've made a move in it. */
+  const inProgress = !over && (game.moves.length >= (player === "white" ? 1 : 2) || pending !== null);
+
+  function confirmResign() {
+    const then = asking;
+    setAsking(null);
+    if (!inProgress) return;
+    resign();
+    if (then === "new") onNewGame();
+  }
+
   async function copyMoves() {
-    const result = resigned ? (player === "white" ? "0-1" : "1-0") : (game.outcome.result ?? "*");
+    const loser = resigned ? player : flagged;
+    const result = loser ? (loser === "white" ? "0-1" : "1-0") : (game.outcome.result ?? "*");
+    const control = tc ? `${tc.baseMs / 1000}+${tc.incMs / 1000}` : "-";
     const body = game.san.map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(" ");
     const you = "Visitor";
-    const pgn = `[Event "bennett-anderson.com/chess"]\n[White "${player === "white" ? you : "JewelBot"}"]\n[Black "${player === "black" ? you : "JewelBot"}"]\n[Result "${result}"]\n\n${body} ${result}\n`;
+    const pgn = `[Event "bennett-anderson.com/chess"]\n[White "${player === "white" ? you : "JewelBot"}"]\n[Black "${player === "black" ? you : "JewelBot"}"]\n[Result "${result}"]\n[TimeControl "${control}"]\n\n${body} ${result}\n`;
     try {
       await navigator.clipboard.writeText(pgn);
       setCopied(true);
     } catch {
       setError("Your browser wouldn't allow copying.");
     }
+  }
+
+  function fold(name: "thinking" | "moves") {
+    write(FOLD_KEY + name, folds[name] ? "0" : "1");
+    setFolds({ ...folds, [name]: !folds[name] });
   }
 
   function toggleSound() {
@@ -512,6 +533,11 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
     if (next) knock(false);
   }
 
+  useEffect(() => {
+    reportRef.current = (moves, end) => void ask(moves, false, end).catch(() => {});
+    sendRef.current = () => void send(saved.pending ? [...saved.game.moves, saved.pending] : saved.game.moves, saved.pending, gameId.current);
+  });
+
   const order: number[] = [];
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
@@ -521,10 +547,10 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
 
   let statusLine: string;
   if (error) statusLine = error;
-  else if (resigned) statusLine = "You resigned. JewelBot wins.";
-  else if (game.outcome.over) statusLine = outcomeText(game, player);
+  else if (over) statusLine = outcomeText({ ...saved, game, resigned, flagged });
   else if (premoves.length) statusLine = `${premoves.length === 1 ? "Premove" : `${premoves.length} premoves`} queued. Click an empty square or press Esc to cancel.`;
   else if (busy) statusLine = "JewelBot is thinking. You can premove";
+  else if (tc && !game.moves.length) statusLine = "Your move. Your clock starts after it.";
   else if (game.turn === player) statusLine = game.check ? "Your move. You're in check." : "Your move.";
   else statusLine = "Waiting for JewelBot.";
 
@@ -551,6 +577,11 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
           <strong>{isYou ? "You" : "JewelBot"}</strong>
           <Taken types={lost[theirs]} color={theirs} ahead={c === "w" ? balance : -balance} />
         </span>
+        {tc ? (
+          <span className="ch-clock" data-running={running === color} data-low={clocks[color] < 20_000} role="timer" aria-label={`${isYou ? "Your" : "JewelBot's"} clock`}>
+            {clockText(clocks[color])}
+          </span>
+        ) : null}
       </div>
     );
   };
@@ -621,6 +652,9 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
             )
           : null}
         {strip(bottom)}
+        <p className="ch-underboard">
+          <Link href="/chess/read">Read how JewelBot works &rarr;</Link>
+        </p>
       </div>
 
       <div className="ch-side">
@@ -635,6 +669,33 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
           ) : null}
         </p>
 
+        {over && opponent ? (
+          <p className="ch-result-record">
+            <span className="md-label">{versionName(opponent.version)}&rsquo;s record</span>
+            <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
+          </p>
+        ) : null}
+
+        {asking && !over ? (
+          <div className="ch-confirm" role="alertdialog" aria-labelledby="ch-confirm-title" aria-describedby="ch-confirm-text" onKeyDown={(e) => e.key === "Escape" && setAsking(null)}>
+            <strong id="ch-confirm-title">Resign this game?</strong>
+            <p id="ch-confirm-text" className="ch-note">
+              It counts as a win for JewelBot.{tc ? " Your clock keeps running while you decide." : ""}
+            </p>
+            <div className="ch-actions">
+              <Button variant="primary" size="sm" onClick={confirmResign}>
+                Yes, resign
+              </Button>
+              {/* Focus lands on the safe answer, so a stray Enter can't resign. */}
+              <span ref={keepRef}>
+                <Button size="sm" onClick={() => setAsking(null)}>
+                  Keep playing
+                </Button>
+              </span>
+            </div>
+          </div>
+        ) : null}
+
         {promo ? (
           <div className="ch-promo" role="group" aria-label="Promote to">
             <span className="md-label">Promote to</span>
@@ -646,19 +707,38 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
           </div>
         ) : null}
 
+        {error && !over && !busy && game.turn !== player ? (
+          <div className="ch-actions">
+            <Button variant="primary" size="sm" onClick={() => void send(game.moves, null, gameId.current)}>
+              Try again
+            </Button>
+          </div>
+        ) : null}
+        <p className="ch-note">
+          <strong>{tc ? `${tc.label} ${tc.kind.toLowerCase()}` : "No clock"}</strong>, you play {player} against {versionName(opponent?.version ?? saved.version)}.
+          {opponent && !opponent.current && !over ? (
+            <span className="ch-opponent">
+              This earlier version&rsquo;s record: <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
+            </span>
+          ) : null}
+        </p>
         <div className="ch-actions">
-          <Button variant="primary" size="sm" onClick={() => newGame("white")}>
-            Play white
-          </Button>
-          <Button size="sm" onClick={() => newGame("black")}>
-            Play black
+          {over ? (
+            <Button variant="primary" size="sm" onClick={() => onRematch(freshGame(theirName, tc, saved.version ?? null))} iconLeft={<RotateCcw size={14} aria-hidden="true" />}>
+              Rematch, sides swapped
+            </Button>
+          ) : null}
+          <Button variant={over ? "secondary" : "primary"} size="sm" onClick={() => (inProgress ? setAsking("new") : onNewGame())} iconLeft={<Plus size={14} aria-hidden="true" />}>
+            New game
           </Button>
         </div>
 
         <div className="ch-actions">
-          <Button size="sm" onClick={() => void takeBack()} disabled={!canTakeBack} iconLeft={<Undo2 size={14} aria-hidden="true" />}>
-            Take back
-          </Button>
+          {tc ? null : (
+            <Button size="sm" onClick={() => void takeBack()} disabled={!canTakeBack} iconLeft={<Undo2 size={14} aria-hidden="true" />}>
+              Take back
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={() => {
@@ -673,7 +753,7 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
           <Button size="sm" onClick={toggleSound} pressed={sound} iconLeft={sound ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}>
             Sound
           </Button>
-          <Button size="sm" onClick={resign} disabled={over || game.moves.length < 2} iconLeft={<Flag size={14} aria-hidden="true" />}>
+          <Button size="sm" onClick={() => setAsking("resign")} disabled={!inProgress} iconLeft={<Flag size={14} aria-hidden="true" />}>
             Resign
           </Button>
           <Button size="sm" onClick={() => void copyMoves()} disabled={!game.moves.length} iconLeft={<Copy size={14} aria-hidden="true" />}>
@@ -681,13 +761,15 @@ function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolea
           </Button>
         </div>
 
-        <section className="ch-panel" aria-labelledby="ch-thinking">
-          <h2 id="ch-thinking" className="md-label">What JewelBot was thinking</h2>
-          <Thinking reply={lastReply} />
-        </section>
+        <Thinking reply={lastReply} open={folds.thinking} onToggle={() => fold("thinking")} />
 
         {pairs.length ? (
-          <ol className="ch-moves" aria-label="Moves" ref={(el) => el?.scrollTo(0, el.scrollHeight)}>
+          <button type="button" className="ch-fold ch-fold-bar" aria-expanded={folds.moves} aria-controls="ch-move-list" onClick={() => fold("moves")}>
+            <span className="md-label">Moves ({pairs.length})</span>
+          </button>
+        ) : null}
+        {pairs.length && folds.moves ? (
+          <ol id="ch-move-list" className="ch-moves" aria-label="Moves" ref={(el) => el?.scrollTo(0, el.scrollHeight)}>
             {pairs.map(([n, w, b]) => (
               <li key={n}>
                 <span className="ch-no">{n}.</span>

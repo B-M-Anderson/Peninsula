@@ -37,6 +37,7 @@ html.light .ch,
 }
 
 .ch-board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
@@ -228,9 +229,12 @@ html.light .ch,
 .ch-title img { width: 64px; height: 64px; border-radius: var(--radius-md); }
 .ch-about { margin-top: var(--space-11); display: flex; flex-direction: column; gap: var(--space-9); }
 .ch-about h2 { margin: 0 0 var(--space-5); font-family: var(--font-display); font-size: var(--text-xl); color: var(--text-strong); }
-.ch-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
-.ch-cards li { padding: var(--space-5); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
-.ch-cards strong { display: block; margin-bottom: var(--space-2); color: var(--text-strong); font-size: var(--text-md); }
+.ch-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+/* An odd card out takes the whole last row instead of leaving a hole. */
+.ch-cards li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ch-cards li { padding: var(--space-7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-muted); font-size: var(--text-md); line-height: var(--leading-relaxed); }
+.ch-cards strong { display: block; margin-bottom: var(--space-3); color: var(--text-strong); font-size: var(--text-lg); }
+.ch-cards .ch-term strong { display: inline; margin: 0; font-size: inherit; }
 .ch-prose { margin: 0; max-width: var(--measure); color: var(--text-body); line-height: var(--leading-relaxed); }
 
 /* ---- pieces: one drawing per piece, the same on every device ---------------- */
@@ -252,3 +256,21 @@ html.light .ch,
 .ch-piece[data-piece="bp"] { background-image: url("/chess/bp.svg"); }
 .ch-credit { margin: 0; font-size: var(--text-2xs); color: var(--text-faint); }
 .ch-avatar img { transform: scale(1.35); }
+
+.ch-cards li p { margin: 0; }
+.ch-term { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-2); }
+.ch-term .md-label { color: var(--text-strong); }
+.ch-tree { margin: var(--space-5) 0; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--text-body); }
+.ch-tree th, .ch-tree td { padding: var(--space-2) var(--space-7) var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); text-align: right; }
+.ch-tree th { font-weight: 600; color: var(--text-strong); }
+
+.ch-marks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.ch-marks rect { opacity: 0.55; }
+.ch-marks g { opacity: 0.8; }
+.ch-marks polyline { fill: none; stroke: currentColor; stroke-width: 0.2; stroke-linejoin: miter; }
+.ch-marks polygon { fill: currentColor; }
+.ch-marks [data-color="orange"] { color: #e8932f; fill: #e8932f; }
+.ch-marks [data-color="green"] { color: #5f9e3a; fill: #5f9e3a; }
+.ch-marks [data-color="red"] { color: #d9534a; fill: #d9534a; }
+.ch-marks [data-color="blue"] { color: #3d8fd1; fill: #3d8fd1; }
+.ch-marks polyline[points] { fill: none; }

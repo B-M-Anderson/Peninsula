@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { Copy, FlipVertical2, Flag, Undo2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "../components/ui";
 import { json, type ChessGame, type ChessMoveResponse, type ChessReply, type ChessStatusResponse } from "../lib/api-types";
+import Annotations, { markColor, toggleMark, type BoardMark } from "./Annotations";
 import { usePieceMotion } from "./usePieceMotion";
 import { applyMove, material, parseFen, premoveTargets, sqIndex, sqName, type Squares } from "./board";
 import "./chess.css";
@@ -156,12 +158,24 @@ export default function ChessClient() {
     () => true,
     () => false,
   );
-  return <Game key={hydrated ? "client" : "server"} saved={hydrated ? loadSaved() : null} soundOn={hydrated && read(SOUND_KEY) === "1"} />;
+  // Asked for here, above the part that mounts twice, so it's one request per visit.
+  const [status, setStatus] = useState<ChessStatusResponse | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/chess/status")
+      .then(json<ChessStatusResponse>)
+      .then((st) => live && setStatus(st))
+      .catch(() => live && setStatus({ online: false, note: "unreachable" }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return <Game status={status} key={hydrated ? "client" : "server"} saved={hydrated ? loadSaved() : null} soundOn={hydrated && read(SOUND_KEY) === "1"} />;
 }
 
 type Drag = { from: number; x: number; y: number; startX: number; startY: number; size: number; moved: boolean; wasSelected: boolean };
 
-function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
+function Game({ saved, soundOn, status }: { saved: Saved | null; soundOn: boolean; status: ChessStatusResponse | null }) {
   const [game, setGame] = useState<ChessGame>(saved?.game ?? START);
   const [player, setPlayer] = useState<Color>(saved?.player ?? "white");
   const [flipped, setFlipped] = useState(saved?.flipped ?? false);
@@ -174,10 +188,12 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [marks, setMarks] = useState<BoardMark[]>([]);
+  /** The arrow being drawn while the right button is held. */
+  const [drawing, setDrawing] = useState<BoardMark | null>(null);
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
   const [sound, setSound] = useState(soundOn);
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState<ChessStatusResponse | null>(null);
   const [focusSq, setFocusSq] = useState<number>(sqIndex("e2"));
 
   const gameId = useRef(0);
@@ -187,14 +203,8 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
   const droppedOn = useRef<number | null>(null);
 
   useEffect(() => {
-    let live = true;
-    fetch("/api/chess/status", { cache: "no-store" })
-      .then(json<ChessStatusResponse>)
-      .then((s) => live && setStatus(s))
-      .catch(() => live && setStatus({ online: false, note: "unreachable" }));
     const ids = gameId;
     return () => {
-      live = false;
       ids.current += 1; // drop anything still in flight
     };
   }, []);
@@ -328,6 +338,8 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
     setSelected(null);
     setPromo(null);
     setDrag(null);
+    setDrawing(null);
+    setMarks([]);
     setError(null);
     setBusy(false);
     setCopied(false);
@@ -408,9 +420,19 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
   }
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0) return;
     const sq = squareAt(e.clientX, e.clientY);
     if (sq === null) return;
+    if (e.button === 2) {
+      // With premoves waiting, a right click cancels them instead of drawing.
+      if (queue.current.length) return cancelPremoves();
+      e.preventDefault();
+      boardRef.current?.setPointerCapture(e.pointerId);
+      setSelected(null);
+      setDrawing({ from: sq, to: sq, color: markColor(e, true) });
+      return;
+    }
+    if (e.button !== 0) return;
+    setMarks([]);
     const wasSelected = selected === sq;
     if (!press(sq)) return;
     e.preventDefault();
@@ -420,13 +442,31 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
   }
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (drawing) {
+      const to = squareAt(e.clientX, e.clientY);
+      if (to !== null && to !== drawing.to) setDrawing({ from: drawing.from, to, color: markColor(e, to === drawing.from) });
+      return;
+    }
     if (!drag) return;
+    // The right button pressed mid-drag puts the piece back.
+    if (e.buttons & 2) {
+      setDrag(null);
+      setSelected(null);
+      return;
+    }
     const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > DRAG_SLOP;
     setDrag({ ...drag, x: e.clientX, y: e.clientY, moved });
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
-    if (!drag) return;
+    if (drawing) {
+      if (e.button !== 2) return;
+      setDrawing(null);
+      const to = squareAt(e.clientX, e.clientY);
+      if (to !== null) setMarks((all) => toggleMark(all, { from: drawing.from, to, color: markColor(e, to === drawing.from) }));
+      return;
+    }
+    if (!drag || e.button !== 0) return;
     setDrag(null);
     if (!drag.moved) {
       if (drag.wasSelected) setSelected(null); // second tap puts it back down
@@ -531,12 +571,13 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => setDrag(null)}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            cancelPremoves();
+          onPointerCancel={() => {
+            setDrag(null);
+            setDrawing(null);
           }}
+          onContextMenu={(e) => e.preventDefault()}
         >
+          <Annotations marks={drawing ? [...marks.filter((m) => m.from !== drawing.from || m.to !== drawing.to), drawing] : marks} flipped={bottom === "black"} />
           {order.map((sq) => {
             const p = shown[sq];
             const name = sqName(sq);
@@ -573,9 +614,12 @@ function Game({ saved, soundOn }: { saved: Saved | null; soundOn: boolean }) {
             );
           })}
         </div>
-        {ghost && drag ? (
-          <span className="ch-ghost ch-piece" data-piece={ghost.color + ghost.type} style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }} aria-hidden="true" />
-        ) : null}
+        {ghost && drag
+          ? createPortal(
+              <span className="ch-ghost ch-piece" data-piece={ghost.color + ghost.type} style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }} aria-hidden="true" />,
+              document.body,
+            )
+          : null}
         {strip(bottom)}
       </div>
 

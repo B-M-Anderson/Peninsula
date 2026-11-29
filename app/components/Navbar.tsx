@@ -17,7 +17,7 @@ const links = [
   { href: "/projects", label: "Projects" },
   { href: "/posts", label: "Posts" },
   { href: "/about", label: "About" },
-  { href: "/ask", label: "askB.AI" },
+  { href: "/chess", label: "Chess" },
   { href: "/contact", label: "Contact" },
 ];
 

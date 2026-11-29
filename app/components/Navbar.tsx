@@ -17,7 +17,7 @@ const links = [
   { href: "/projects", label: "Projects" },
   { href: "/posts", label: "Posts" },
   { href: "/about", label: "About" },
-  { href: "/chess", label: "Chess" },
+  { href: "/chess", label: "JewelBot" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -139,6 +139,16 @@ export default function Navbar() {
             </Button>
           </span>
 
+          {/* Phones: JewelBot is its logo in the bar instead of a line in the menu. */}
+          <Link href="/chess" aria-label="JewelBot" aria-current={pathname === "/chess" ? "page" : undefined} className="nav-jewel sm:hidden flex-shrink-0 grid place-items-center -my-1">
+            <span aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="thumb-light" src="/thumbnails/jewel.png" alt="" width={30} height={30} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="thumb-dark" src="/thumbnails/jewel-dark.png" alt="" width={30} height={30} />
+            </span>
+          </Link>
+
           {/* The command prompt: jump to any page or project, or run a command.
               Also opens with Ctrl/Cmd+K. */}
           <button
@@ -183,7 +193,7 @@ export default function Navbar() {
       {menuOpen ? (
         <div id="nav-sheet" className="nav-sheet sm:hidden">
           <ul>
-            {links.map(({ href, label }) => {
+            {links.filter(({ href }) => href !== "/chess").map(({ href, label }) => {
               const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <li key={href}>

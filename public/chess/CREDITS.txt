@@ -1,0 +1,4 @@
+Chess piece drawings by Colin M.L. Burnett (Wikimedia Commons user Cburnett).
+Offered under several licenses, including BSD; used here under the BSD license.
+Source: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+SVG markup as distributed with python-chess.

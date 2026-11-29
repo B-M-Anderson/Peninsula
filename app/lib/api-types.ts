@@ -91,7 +91,10 @@ export type ChessGame = {
   outcome: ChessOutcome;
 };
 
-export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number };
+/** Jewel's own search report. `cp` (hundredths of a pawn) and `mate` are from White's side. */
+export type ChessSearch = { depth: number; cp: number | null; mate: number | null };
+
+export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null };
 
 export type ChessMoveResponse =
   /** `reply.by: "random"` means Jewel could not answer and a random legal move stood in. */

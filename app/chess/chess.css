@@ -1,17 +1,32 @@
-/* /chess — the board. Squares and pieces keep fixed contrast in both themes;
-   everything around the board uses the site's semantic aliases. */
+/* /chess — the board has its own pair of palettes, one per ground; everything
+   around it uses the site's semantic aliases. */
 
 .ch {
-  --ch-light: #e8dcc4;
-  --ch-dark: #9a7b5b;
-  --ch-select: rgba(250, 214, 110, 0.75);
-  --ch-last: rgba(250, 214, 110, 0.38);
-  --ch-check: rgba(214, 72, 56, 0.75);
-  --ch-dot: rgba(30, 20, 12, 0.35);
+  /* Dark ground (the default tokens): ice blue on slate. */
+  --ch-light: #b4c4d1;
+  --ch-dark: #5f778b;
+  --ch-frame: #222a32;
+  --ch-select: rgba(140, 203, 242, 0.7);
+  --ch-last: rgba(140, 203, 242, 0.45);
+  --ch-pre: rgba(205, 120, 84, 0.65);
+  --ch-check: rgba(214, 72, 56, 0.8);
+  --ch-dot: rgba(12, 20, 28, 0.32);
   display: grid;
   grid-template-columns: minmax(0, 560px) minmax(220px, 1fr);
   gap: var(--space-9);
   align-items: start;
+}
+
+/* Light ground: the site's chess green on beige. */
+html.light .ch,
+.md-light .ch {
+  --ch-light: #eeeed2;
+  --ch-dark: #769656;
+  --ch-frame: #c9ccaa;
+  --ch-select: rgba(246, 234, 92, 0.68);
+  --ch-last: rgba(246, 234, 92, 0.5);
+  --ch-pre: rgba(196, 92, 70, 0.58);
+  --ch-dot: rgba(24, 36, 16, 0.24);
 }
 
 @media (max-width: 799px) {
@@ -27,11 +42,13 @@
   grid-template-rows: repeat(8, 1fr);
   aspect-ratio: 1;
   width: 100%;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--ch-frame);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
 }
 
@@ -86,31 +103,6 @@
   border: 5px solid var(--ch-dot);
 }
 
-.ch-piece {
-  position: relative;
-  font-size: clamp(26px, 8.4vw, 54px);
-  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  pointer-events: none;
-}
-.ch-piece[data-color="w"] {
-  color: #fbf7ef;
-  text-shadow: 0 0 1px #2a1d12, 0 0 1px #2a1d12, 0 1px 1px #2a1d12;
-}
-.ch-piece[data-color="b"] {
-  color: #24170e;
-}
-
-.ch-coord {
-  position: absolute;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1;
-  pointer-events: none;
-  color: rgba(36, 23, 14, 0.7);
-}
-.ch-coord-file { right: 3px; bottom: 3px; }
-.ch-coord-rank { left: 3px; top: 3px; }
-
 .ch-side {
   display: flex;
   flex-direction: column;
@@ -164,7 +156,7 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.ch-promo .ch-piece { font-size: 30px; }
+.ch-promo .ch-piece { width: 40px; height: 40px; }
 .ch-promo button {
   display: inline-flex;
   align-items: center;
@@ -180,3 +172,83 @@
   outline: 3px solid var(--border-accent);
   outline-offset: 2px;
 }
+
+/* ---- players, drag, premoves, motion --------------------------------------- */
+
+.ch-main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+.ch-sq[data-pre="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--ch-pre); }
+.ch-sq[data-sel="true"]::before { background: var(--ch-select); }
+/* Pressing on your own piece drags it; anywhere else a finger still scrolls the page. */
+.ch-sq[data-grab="true"] { cursor: grab; touch-action: none; }
+.ch-board[data-dragging="true"], .ch-board[data-dragging="true"] .ch-sq { cursor: grabbing; }
+.ch-sq .ch-piece { transition: opacity 120ms ease; }
+.ch-sq .ch-piece[data-lifted="true"] { opacity: 0.25; }
+/* A gliding piece must pass over its neighbours. */
+.ch-sq .ch-piece { z-index: 2; }
+.ch-sq .ch-fading { position: absolute; z-index: 1; }
+.ch-sq[data-target="true"]::after { animation: ch-pop 140ms ease-out both; }
+.ch-sq[data-last="true"]::before, .ch-sq[data-pre="true"]::before, .ch-sq[data-sel="true"]::before { animation: ch-fade 160ms ease-out both; }
+@keyframes ch-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ch-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.ch-ghost {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.ch-player { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md); transition: background-color 200ms ease, border-color 200ms ease; }
+.ch-player[data-turn="true"] { background: var(--surface-raised); border-color: var(--border-default); }
+.ch-avatar { flex: 0 0 auto; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: var(--text-3xs); color: var(--text-muted); }
+.ch-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ch-who { display: flex; flex-direction: column; min-width: 0; color: var(--text-strong); font-size: var(--text-sm); }
+.ch-taken { display: flex; flex-wrap: wrap; align-items: center; min-height: 20px; }
+.ch-taken .ch-piece { width: 20px; height: 20px; margin-right: -6px; }
+.ch-ahead { margin-left: var(--space-3); font-family: var(--font-mono); font-size: var(--text-3xs); color: var(--text-muted); }
+
+.ch-panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); }
+.ch-panel h2 { margin: 0; }
+.ch-eval { height: 6px; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: #33393f; }
+.ch-eval span { display: block; height: 100%; background: #f4f4ee; transition: width 400ms ease; }
+
+.ch-dots { display: inline-flex; gap: 4px; margin-left: 6px; }
+.ch-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: ch-wait 1s ease-in-out infinite; }
+.ch-dots i:nth-child(2) { animation-delay: 150ms; }
+.ch-dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes ch-wait { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  .ch-dots i { animation: none; }
+}
+
+/* ---- the page around the board -------------------------------------------- */
+
+.ch-title { display: flex; align-items: center; gap: var(--space-5); }
+.ch-title img { width: 64px; height: 64px; border-radius: var(--radius-md); }
+.ch-about { margin-top: var(--space-11); display: flex; flex-direction: column; gap: var(--space-9); }
+.ch-about h2 { margin: 0 0 var(--space-5); font-family: var(--font-display); font-size: var(--text-xl); color: var(--text-strong); }
+.ch-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.ch-cards li { padding: var(--space-5); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
+.ch-cards strong { display: block; margin-bottom: var(--space-2); color: var(--text-strong); font-size: var(--text-md); }
+.ch-prose { margin: 0; max-width: var(--measure); color: var(--text-body); line-height: var(--leading-relaxed); }
+
+/* ---- pieces: one drawing per piece, the same on every device ---------------- */
+
+.ch-piece { display: block; background: center / contain no-repeat; pointer-events: none; }
+.ch-sq .ch-piece { position: relative; width: 92%; height: 92%; }
+.ch-sq .ch-fading { position: absolute; }
+.ch-piece[data-piece="wk"] { background-image: url("/chess/wk.svg"); }
+.ch-piece[data-piece="wq"] { background-image: url("/chess/wq.svg"); }
+.ch-piece[data-piece="wr"] { background-image: url("/chess/wr.svg"); }
+.ch-piece[data-piece="wb"] { background-image: url("/chess/wb.svg"); }
+.ch-piece[data-piece="wn"] { background-image: url("/chess/wn.svg"); }
+.ch-piece[data-piece="wp"] { background-image: url("/chess/wp.svg"); }
+.ch-piece[data-piece="bk"] { background-image: url("/chess/bk.svg"); }
+.ch-piece[data-piece="bq"] { background-image: url("/chess/bq.svg"); }
+.ch-piece[data-piece="br"] { background-image: url("/chess/br.svg"); }
+.ch-piece[data-piece="bb"] { background-image: url("/chess/bb.svg"); }
+.ch-piece[data-piece="bn"] { background-image: url("/chess/bn.svg"); }
+.ch-piece[data-piece="bp"] { background-image: url("/chess/bp.svg"); }
+.ch-credit { margin: 0; font-size: var(--text-2xs); color: var(--text-faint); }
+.ch-avatar img { transform: scale(1.35); }

@@ -63,7 +63,7 @@ The knight comes from Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
 
 **On Lichess** it plays as the bot account JewelBot: https://lichess.org/@/JewelBot
 
-That account is switched off until the evaluation improves, so it stops losing to engines far stronger than it.
+You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
 **Built with** Julia, UCI, Cute Chess and Stockfish for testing, and lichess-bot.`,
     date: "November 25, 2026",

@@ -558,5 +558,5 @@ a.ch-score-name:hover { text-decoration: underline; text-underline-offset: 3px; 
 .ch-rating { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
 @media (max-width: 559px) {
   .ch-scores { flex-basis: 100%; }
-  .ch-score + .ch-score { padding-left: var(--space-5); }
+  .ch-score + .ch-score { padding-left: 0; border-left: 0; }
 }

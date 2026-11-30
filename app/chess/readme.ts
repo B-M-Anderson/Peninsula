@@ -4,6 +4,7 @@
 // so the page asks the desktop.
 
 import { readFile } from "node:fs/promises";
+import { SAVED_ARTICLE } from "./article/saved";
 import { CHESS_NODE } from "./node";
 
 type Source = { repo: string; branch: string };
@@ -18,7 +19,6 @@ const END = "<!-- site:end -->";
 const REPO = /^[A-Za-z0-9-]{1,39}\/(?!\.\.?$)[A-Za-z0-9_.-]{1,100}$/;
 const BRANCH = /^(?!-)(?!.*\.\.)[A-Za-z0-9._/-]{1,100}$/;
 
-export const readmeUrl = (s: Source) => `https://github.com/${s.repo}/blob/${s.branch}/README.md`;
 export const sourceUrl = (s: Source) => `https://github.com/${s.repo}/tree/${s.branch}`;
 
 export async function engineSource(): Promise<Source> {
@@ -50,22 +50,22 @@ function marked(readme: string): string {
   return text.slice(from + START.length, to).trim();
 }
 
-export async function siteSection(source: Source): Promise<string | null> {
-  try {
-    // To preview a draft before it is pushed, set CHESS_README_FILE to its path
-    // (read on the server only).
-    const file = process.env.CHESS_README_FILE;
-    if (file) return marked(await readFile(/* turbopackIgnore: true */ file, "utf8"));
+/**
+ * The article, and whether a signed-out reader can open the repo it came from
+ * (if not, the page doesn't link to it).
+ */
+export async function siteSection(source: Source): Promise<{ markdown: string; open: boolean }> {
+  // To preview a draft before it is pushed, set CHESS_README_FILE to its path
+  // (read on the server only).
+  const file = process.env.CHESS_README_FILE;
+  if (file) return { markdown: marked(await readFile(/* turbopackIgnore: true */ file, "utf8")), open: false };
+  const candidates = source.repo === DEFAULT.repo && source.branch === DEFAULT.branch ? [source] : [source, DEFAULT];
+  for (const candidate of candidates) {
     try {
-      return await sectionOf(source);
-    } catch (e) {
-      if (source.repo === DEFAULT.repo && source.branch === DEFAULT.branch) throw e;
-      return await sectionOf(DEFAULT);
+      return { markdown: await sectionOf(candidate), open: candidate === source };
+    } catch {
+      // private, missing, or without an article yet
     }
-  } catch (e) {
-    // While building, ship the page with a link instead. Later, failing here
-    // makes Next keep serving the last good copy and try again.
-    if (process.env.NEXT_PHASE === "phase-production-build") return null;
-    throw e;
   }
+  return { markdown: SAVED_ARTICLE, open: false };
 }

@@ -547,3 +547,10 @@ main.pg:has(.ch-title) { --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; }
 .ch-gate-note .md-btn { justify-content: center; }
 .ch-gate-note a:not(.md-btn) { color: var(--text-strong); text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .ch-gate-note, .ch-gated { animation: none; transition: none; } }
+
+/* the rating sits right after the name */
+.ch-rating { display: inline-flex; align-items: baseline; gap: var(--space-3); align-self: center; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: 1.2; letter-spacing: 0; color: var(--text-muted); text-decoration: none; white-space: nowrap; }
+.ch-rating strong { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ch-rating:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ch-rating + .ch-record { padding-left: var(--space-5); border-left: 1px solid var(--border-default); }
+@media (max-width: 559px) { .ch-rating + .ch-record { padding-left: 0; border-left: 0; } }

@@ -54,10 +54,19 @@ function load() {
     .then((next) => publish(withHeard(next)));
 }
 
+let again: number | undefined;
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
+  again ??= window.setInterval(() => {
+    if (!document.hidden) load();
+  }, 60_000);
   return () => {
     listeners.delete(cb);
+    if (!listeners.size) {
+      window.clearInterval(again);
+      again = undefined;
+    }
   };
 }
 

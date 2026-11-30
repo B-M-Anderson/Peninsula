@@ -69,7 +69,6 @@ const paletteLinks: PaletteLink[] = [
   { label: "Projects", href: "/projects", group: "Pages", keywords: "work builds" },
   { label: "Posts", href: "/posts", group: "Pages", keywords: "writing video activity youtube substack" },
   { label: "About", href: "/about", group: "Pages", keywords: "skills penrose now looking for" },
-  { label: "askB.AI", href: "/ask", group: "Pages", keywords: "ask question concierge" },
   { label: "Contact", href: "/contact", group: "Pages", keywords: "email phone" },
   { label: "Resume (PDF)", href: RESUME_PATH, group: "Links", keywords: "cv" },
   { label: "GitHub", href: GITHUB_URL, group: "Links" },

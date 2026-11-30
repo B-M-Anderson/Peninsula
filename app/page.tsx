@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Thumb from "./components/Thumb";
-import { NodeStatusLine } from "./components/NodeStatus";
 import Link from "next/link";
 import { FileText, Linkedin, Github } from "lucide-react";
 import LeafLogo from "./components/brand/LeafLogo";
@@ -161,7 +160,7 @@ export default async function HomePage() {
           <TextLink href="/posts" arrow>All posts</TextLink>
         </section>
 
-        <section className="hub-tile" aria-labelledby="hub-about">
+        <section className="hub-tile hub-half" aria-labelledby="hub-about">
           <div className="hub-head">
             <h2 id="hub-about"><Link href="/about">About</Link></h2>
           </div>
@@ -175,16 +174,7 @@ export default async function HomePage() {
           <TextLink href="/about" arrow>Skills and background</TextLink>
         </section>
 
-        <section className="hub-tile" aria-labelledby="hub-ask">
-          <div className="hub-head">
-            <h2 id="hub-ask"><Link href="/ask">askB.AI</Link></h2>
-          </div>
-          <p className="hub-text">Questions about my work, answered by a small language model running on an old desktop in my house.</p>
-          <NodeStatusLine />
-          <TextLink href="/ask" arrow>Ask a question</TextLink>
-        </section>
-
-        <section className="hub-tile" aria-labelledby="hub-contact">
+        <section className="hub-tile hub-half" aria-labelledby="hub-contact">
           <div className="hub-head">
             <h2 id="hub-contact"><Link href="/contact">Contact</Link></h2>
           </div>

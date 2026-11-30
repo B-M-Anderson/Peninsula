@@ -14,58 +14,50 @@ const RESULT = { W: "Won", L: "Lost", D: "Drew" } as const;
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
 const score = (r: { wins: number; losses: number; draws: number }) => `${r.wins}–${r.losses}–${r.draws}`;
 
+const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? ""));
+
 /** `playing`: set while JewelBot is away on Lichess; the link to its game, if known. */
 function Summary({ lichess, playing }: { lichess: ChessLichess; playing: string | null | undefined }) {
+  const { total } = lichess;
+  const provisional = lichess.ratings.some((r) => r.provisional);
   return (
-    <section className="ch-lichess" aria-labelledby="ch-lichess-title">
-      <header>
-        <h2 id="ch-lichess-title">On Lichess</h2>
+    <section aria-labelledby="ch-lichess-title">
+      <h2 id="ch-lichess-title">On Lichess</h2>
+      <p>
+        JewelBot also has its own account,{" "}
         <a href={lichess.url} target="_blank" rel="noopener noreferrer">
           @{lichess.username} &#8599;
         </a>
-      </header>
+        , where it plays people and other bots. {lichess.ratings.length ? "Its " : ""}
+        {list(lichess.ratings.map((r) => `${(SPEED[r.speed] ?? r.speed).toLowerCase()} rating is ${r.rating}${r.provisional ? " (provisional)" : ""}`))}
+        {lichess.ratings.length ? ". " : ""}
+        Over <b>{total.games}</b> {total.games === 1 ? "game" : "games"} ({total.rated} rated) it has won <b>{total.wins}</b>, lost <b>{total.losses}</b> and drawn <b>{total.draws}</b>.
+        {provisional ? " A provisional rating can still move a long way, until JewelBot has played more rated games." : ""}
+      </p>
       {playing !== undefined ? (
         <p className="ch-full">
-          Playing there right now.{" "}
+          It&rsquo;s playing there right now.{" "}
           <a href={playing || lichess.url} target="_blank" rel="noopener noreferrer">
             Watch &#8599;
           </a>
         </p>
       ) : null}
-      <dl className="ch-stats">
-        {lichess.ratings.map((r) => (
-          <div key={r.speed}>
-            <dt>{SPEED[r.speed] ?? r.speed} rating</dt>
-            <dd>
-              {r.rating}
-              {r.provisional ? <abbr title="Provisional: too few rated games for Lichess to be sure of it yet">?</abbr> : null}
-            </dd>
-          </div>
-        ))}
-        <div>
-          <dt>Wins–losses–draws</dt>
-          <dd>{score(lichess.total)}</dd>
-        </div>
-        <div>
-          <dt>Games ({lichess.total.rated} rated)</dt>
-          <dd>{lichess.total.games}</dd>
-        </div>
-      </dl>
-      {lichess.ratings.some((r) => r.provisional) ? <p className="ch-note">A ? means the rating is still provisional. It can move a long way until JewelBot has played more rated games.</p> : null}
       {lichess.recent.length ? (
         <>
-          <h3 className="md-label">Latest games</h3>
+          <p>Its latest games, each linked to the full replay:</p>
           <ul className="ch-recent">
             {lichess.recent.map((g) => (
               <li key={g.id}>
+                <b data-result={g.result}>{RESULT[g.result]}</b>{" "}
                 <a href={`https://lichess.org/${g.id}${g.color === "black" ? "/black" : ""}`} target="_blank" rel="noopener noreferrer">
-                  <b data-result={g.result}>{RESULT[g.result]}</b> against {g.opponent}
+                  against {g.opponent}
                   {g.opponentRating ? ` (${g.opponentRating})` : ""}
                 </a>
                 <small>
-                  {SPEED[g.speed ?? ""] ?? g.speed}, {g.rated ? "rated" : "casual"}
+                  {" "}
+                  &middot; {SPEED[g.speed ?? ""] ?? g.speed}, {g.rated ? "rated" : "casual"}
                   {g.rated && typeof g.ratingDiff === "number" ? ` ${signed(g.ratingDiff)}` : ""}
-                  {g.version ? ` · version ${shortVersion(g.version)}` : ""}
+                  {g.version ? `, version ${shortVersion(g.version)}` : ""}
                 </small>
               </li>
             ))}
@@ -76,7 +68,7 @@ function Summary({ lichess, playing }: { lichess: ChessLichess; playing: string 
   );
 }
 
-function ByVersion({ status }: { status: ChessStatusResponse }) {
+function ByVersion({ status, table }: { status: ChessStatusResponse; table: number }) {
   const site = status.versions ?? [];
   const away = status.lichess?.byVersion ?? [];
   const names = [...new Set([...site.map((v) => v.version), ...away.map((v) => v.version)])].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
@@ -85,6 +77,10 @@ function ByVersion({ status }: { status: ChessStatusResponse }) {
   return (
     <section className="ch-byversion" aria-labelledby="ch-byversion-title">
       <h2 id="ch-byversion-title">Progress by version</h2>
+      <p>Every time I change the version number, the old JewelBot stays playable and keeps its own record, so you can see whether the new one is actually better.</p>
+      <p className="ch-tablehead">
+        <b>Table {table}.</b> Each version&rsquo;s results.
+      </p>
       <div className="ch-scroll">
         <table>
           <thead>
@@ -133,14 +129,14 @@ function ByVersion({ status }: { status: ChessStatusResponse }) {
   );
 }
 
-export default function Lichess() {
+export default function Lichess({ table }: { table: number }) {
   const status = useChessStatus();
   const floor = useFloor();
   if (!status?.online) return null;
   return (
     <>
       {status.lichess ? <Summary lichess={status.lichess} playing={floor?.closed === "lichess" ? (floor.lichessGame ?? null) : undefined} /> : null}
-      <ByVersion status={status} />
+      <ByVersion status={status} table={table} />
     </>
   );
 }

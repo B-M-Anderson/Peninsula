@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function ChessPage() {
   return (
-    <PageFrame title={<Title>JewelBot</Title>} subtitle="A chess engine I'm writing in Julia, running on a desktop in my house" maxWidth={980} minHeight="60vh">
+    <PageFrame title={<Title>JewelBot</Title>} maxWidth={680} minHeight="60vh">
       <Landing />
     </PageFrame>
   );

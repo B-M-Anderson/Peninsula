@@ -192,20 +192,20 @@ function Hours({ floor }: { floor: ChessFloorResponse }) {
   );
 }
 
-export default function Floor() {
+/** `figure`: its number, where it sits in an article. */
+export default function Floor({ figure }: { figure?: number }) {
   const floor = useFloor();
+  const open = floor && !floor.closed;
   return (
-    <section className="ch-floor" aria-labelledby="ch-floor-title">
-      <header>
-        <h2 id="ch-floor-title">The desktop right now</h2>
-        {floor && !floor.closed ? (
-          <p>
-            <Meter floor={floor} />
-            <span>{headline(floor)}</span>
-            <span>{floor.canStart ? "A new game can start now" : `Wait for a new game: ${waitText(floor.waitSeconds)}`}</span>
-          </p>
-        ) : null}
-      </header>
+    <figure className="ch-floor ch-fig" aria-label="The desktop right now">
+      {open ? (
+        <p className="ch-reading">
+          <Meter floor={floor} />
+          <span>
+            <b>{headline(floor)}.</b> {floor.canStart ? "A new game can start now." : `The wait for a new game is ${waitText(floor.waitSeconds)}.`}
+          </span>
+        </p>
+      ) : null}
 
       {floor === undefined ? <p className="ch-note">Looking at the desktop…</p> : null}
       {floor === null ? <p className="ch-note">The desktop that runs JewelBot is off or unreachable right now.</p> : null}
@@ -226,24 +226,26 @@ export default function Floor() {
           <Boards floor={floor} />
           {floor.queue.length ? (
             <div className="ch-line">
-              <h3 className="md-label">In line</h3>
+              <p>
+                <b>In line:</b>
+              </p>
               <ol>
                 {floor.queue.map((q, i) => (
                   <li key={i} data-ready={q.ready}>
-                    <b>{i + 1}</b>
-                    <span>{timeName(q.tc)}</span>
-                    <small>{q.ready ? "board ready" : waitText(q.waitSeconds)}</small>
+                    {timeName(q.tc)}, {q.ready ? "board ready" : waitText(q.waitSeconds)}
                   </li>
                 ))}
               </ol>
             </div>
           ) : null}
-          <p className="ch-note">
-            Each tile is a real game in progress, shown without names. When all {floor.cap} boards are taken, new players line up. Wait times are estimates from the games on the boards and the time controls ahead in line
-            {floor.measured ? `, adjusted using ${floor.measured} finished ${floor.measured === 1 ? "game" : "games"}` : ""}.
-          </p>
         </>
       ) : null}
-    </section>
+
+      <figcaption>
+        {figure ? <b>Figure {figure}. </b> : null}
+        The desktop, live. Each board is a real game in progress, shown without names, and each numbered gem is an engine. When all {floor ? floor.cap : "the"} boards are taken, new players line up. Wait times are estimates
+        from the games on the boards and the time controls ahead in line{floor?.measured ? `, adjusted using ${floor.measured} finished ${floor.measured === 1 ? "game" : "games"}` : ""}.
+      </figcaption>
+    </figure>
   );
 }

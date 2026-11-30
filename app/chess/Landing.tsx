@@ -37,7 +37,7 @@ export default function Landing() {
         {floor?.closed === "lichess" ? <span>It&rsquo;s away playing on Lichess, so new games here have to wait.</span> : null}
         {full && floor && !unfinished ? <span>Every board is taken. The wait is {waitText(floor.waitSeconds)}.</span> : null}
         <em className="ch-cta md-btn md-btn-primary ch-big" aria-hidden="true">
-          {unfinished ? "Resume" : full ? "Join the queue" : "Play"}
+          {unfinished ? "Resume" : floor?.closed ? "Closed for now" : full ? "Join the queue" : "Play"}
         </em>
       </Link>
       <p className="ch-or">or</p>

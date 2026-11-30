@@ -11,5 +11,6 @@ export const onLichess = (floor: ChessFloorResponse | null | undefined): boolean
 export function awayText(floor: ChessFloorResponse): string {
   const { schedule, mode } = floor.mode;
   const back = schedule.on && mode === "lichess" ? ` You can play it here again around ${clockTime(schedule.nextEnd)}.` : "";
+  if (floor.mode.phase === "finishing-web") return `JewelBot is heading to Lichess, so no new games can start.${back}`;
   return `JewelBot is playing on Lichess right now.${back}`;
 }

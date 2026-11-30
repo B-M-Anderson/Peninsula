@@ -78,11 +78,13 @@ type Props = {
   saved: Saved;
   soundOn: boolean;
   status: ChessStatusResponse | null;
+  /** JewelBot is away: the visitor's clock stands still. */
+  paused?: boolean;
   onNewGame: () => void;
   onRematch: (game: Saved) => void;
 };
 
-export default function ChessClient({ saved, soundOn, status, onNewGame, onRematch }: Props) {
+export default function ChessClient({ saved, soundOn, status, paused, onNewGame, onRematch }: Props) {
   const [game, setGame] = useState<ChessGame>(saved.game);
   const { player, tc } = saved;
   const [flipped, setFlipped] = useState(saved.flipped);
@@ -144,7 +146,7 @@ export default function ChessClient({ saved, soundOn, status, onNewGame, onRemat
   const bottom: Color = flipped ? theirName : player;
   const over = game.outcome.over || resigned || flagged !== null;
   const myTurn = !over && !busy && game.turn === player;
-  const running: Color | null = !tc || over ? null : thinking ? theirName : myTurn && game.moves.length > 0 ? player : null;
+  const running: Color | null = !tc || over || paused ? null : thinking ? theirName : myTurn && game.moves.length > 0 ? player : null;
 
   useEffect(() => {
     if (!running) return;

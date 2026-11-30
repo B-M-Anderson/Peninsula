@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { json, type ChessMoveResponse, type ChessStatusResponse } from "../../lib/api-types";
 import ChessClient from "../ChessClient";
+import { Button } from "../../components/ui";
 import Floor from "../Floor";
 import QueueRoom from "../QueueRoom";
 import { useFloor } from "../floor";
@@ -10,6 +11,7 @@ import { SOUND_KEY, isOver, loadSaved, read, type Saved } from "../game";
 import { nodePost } from "../node";
 import { joinQueue, leaveQueue, useQueue } from "../queue";
 import { useChessStatus } from "../status";
+import { WATCH_LABEL, WATCH_URL, awayText, onLichess } from "../watch";
 import Setup from "./Setup";
 
 const noop = () => () => {};
@@ -85,6 +87,14 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
   if (!saved || choosing) {
     return (
       <>
+        {floor && onLichess(floor) ? (
+          <div className="ch-act" data-live="true">
+            <strong role="status">{awayText(floor)}</strong>
+            <Button variant="primary" href={WATCH_URL} className="ch-big">
+              {WATCH_LABEL}
+            </Button>
+          </div>
+        ) : null}
         <Setup
           last={saved}
           onPlay={(game) => void play(game)}

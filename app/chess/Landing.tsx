@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Button, TextLink } from "../components/ui";
 import Floor from "./Floor";
@@ -10,6 +9,7 @@ import ThinkTool from "./ThinkTool";
 import { useFloor, waitText } from "./floor";
 import { isOver, loadSaved } from "./game";
 import { useChessStatus } from "./status";
+import { WATCH_LABEL, WATCH_URL, awayText, onLichess } from "./watch";
 import { jewelName } from "./version";
 
 const noop = () => () => {};
@@ -31,7 +31,6 @@ export default function Landing() {
   let now = "";
   if (unfinished) now = "You have a game in progress.";
   else if (status && !status.online) now = "The desktop that runs it is off right now.";
-  else if (floor?.closed === "lichess") now = "It’s away playing on Lichess, so new games here have to wait.";
   else if (floor?.closed) now = "The boards open again in a few minutes.";
   else if (full && floor) now = `Every board is taken. The wait is ${waitText(floor.waitSeconds)}.`;
   else if (floor) now = "A board is free.";
@@ -44,14 +43,29 @@ export default function Landing() {
         does as I improve it.
       </p>
 
-      <p className="ch-act">
-        <Button variant={floor?.closed && !unfinished ? "secondary" : "primary"} href="/chess/play" className="ch-big">
-          {unfinished ? "Resume your game" : floor?.closed ? "Boards are closed for now" : full ? "Join the queue" : `Play against ${jewelName(status)}`}
-        </Button>
-        <span>
-          {now} Or <Link href="/chess/read">read about how JewelBot works</Link>.
-        </span>
-      </p>
+      <div className="ch-act" data-live={onLichess(floor)}>
+        {/* while it's away, watching is the thing to do, so it takes Play's place */}
+        {floor && onLichess(floor) ? <strong role="status">{awayText(floor)}</strong> : null}
+        <div>
+          {onLichess(floor) ? (
+            <Button variant="primary" href={WATCH_URL} className="ch-big">
+              {WATCH_LABEL}
+            </Button>
+          ) : (
+            <Button variant={floor?.closed && !unfinished ? "secondary" : "primary"} href="/chess/play" className="ch-big">
+              {unfinished ? "Resume your game" : full ? "Join the queue" : "Play"}
+            </Button>
+          )}
+          <Button href="/chess/read" className="ch-big">
+            Read how it works
+          </Button>
+        </div>
+        {/* holds its line before the desktop answers, so nothing below jumps */}
+        <p>
+          {status?.build?.version ? `${jewelName(status)}. ` : ""}
+          {onLichess(floor) ? (unfinished ? "Your game here is saved in this browser." : "") : now}
+        </p>
+      </div>
 
       <h2>The desktop right now</h2>
       <p>

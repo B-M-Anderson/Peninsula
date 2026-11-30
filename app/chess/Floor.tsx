@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { ChessFloorResponse } from "../lib/api-types";
 import { parseFen, sqIndex } from "./board";
 import { clockTime, closingSoon, useFloor, waitText } from "./floor";
+import { WATCH_LABEL, WATCH_URL, onLichess } from "./watch";
 
 // The desktop at a glance: its boards with the games on them, its engines
 // moving to whichever board they're working on, and the line for a board.
@@ -184,7 +185,7 @@ function Hours({ floor }: { floor: ChessFloorResponse }) {
   ) : (
     <p className="ch-note">
       Every day from {range} (your time), JewelBot plays other bots on{" "}
-      <a href="https://lichess.org/@/JewelBot/tv" target="_blank" rel="noopener noreferrer">
+      <a href={WATCH_URL} target="_blank" rel="noopener noreferrer">
         Lichess, where you can watch
       </a>
       . The boards here are closed then.
@@ -209,13 +210,12 @@ export default function Floor({ figure }: { figure?: number }) {
 
       {floor === undefined ? <p className="ch-note">Looking at the desktop…</p> : null}
       {floor === null ? <p className="ch-note">The desktop that runs JewelBot is off or unreachable right now.</p> : null}
-      {floor?.closed === "lichess" ? (
+      {onLichess(floor) ? (
         <p className="ch-full">
           JewelBot is out playing other bots on Lichess, one game at a time with the whole machine to itself, so the boards here are closed.{" "}
-          <a href={floor.lichessGame || "https://lichess.org/@/JewelBot"} target="_blank" rel="noopener noreferrer">
-            {floor.lichessGame ? "Watch the game it's playing" : "See it on Lichess"} &#8599;
+          <a href={WATCH_URL} target="_blank" rel="noopener noreferrer">
+            <b>{WATCH_LABEL}</b>
           </a>
-          {floor.mode.schedule.on && floor.mode.mode === "lichess" ? ` They open again around ${clockTime(floor.mode.schedule.nextEnd)} (your time).` : ""}
         </p>
       ) : null}
       {floor ? <Hours floor={floor} /> : null}

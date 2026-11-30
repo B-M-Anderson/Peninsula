@@ -463,8 +463,6 @@ main.pg:has(.ch-title) { --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; }
 .ch-article b:not(.ch-token b) { font-weight: 600; color: var(--text-strong); }
 .ch-article a:not(.md-btn) { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .ch-article .ch-lede { font-size: clamp(18px, 1vw + 14px, 20px); line-height: 1.6; color: var(--text-strong); }
-.ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
-.ch-act > span { flex: 1 1 220px; }
 
 /* figures: what's in them, then a numbered caption under a rule */
 .ch-fig { margin: var(--space-7) 0 var(--space-8); }
@@ -523,6 +521,16 @@ main.pg:has(.ch-title) { --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; }
 .ch-confirm { padding: var(--space-2) 0 var(--space-2) var(--space-5); border: 0; border-left: 3px solid var(--text-strong); background: none; }
 .ch-eval { border-radius: 0; }
 .ch-meter i, .ch-bar span, .ch-tile-bar { border-radius: 0; }
-.ch-act .md-btn { max-width: 100%; white-space: normal; justify-content: center; text-align: center; }
-@media (max-width: 559px) { .ch-act .md-btn { width: 100%; } }
 .ch-floor { max-width: 680px; width: 100%; }
+
+/* the two ways in: equal buttons side by side, what's going on underneath */
+.ch-act { margin: var(--space-7) 0 var(--space-9); padding: var(--space-6) 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+.ch-act > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.ch-act .md-btn { width: 100%; justify-content: center; text-align: center; white-space: normal; }
+.ch-article .ch-act > p { margin: var(--space-4) 0 0; min-height: 1.5em; line-height: 1.5; font-size: var(--text-sm); color: var(--text-muted); text-align: center; }
+@media (max-width: 479px) { .ch-act > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* away on Lichess: say so loudly, with a heavier rule */
+.ch-act[data-live="true"] { border-top: 3px solid var(--text-strong); }
+.ch-act > strong { display: block; margin-bottom: var(--space-5); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.3; text-align: center; color: var(--text-strong); }
+.ch-act > .md-btn { display: flex; max-width: 420px; margin: 0 auto; }

@@ -5,7 +5,7 @@ import { openGraphFor } from "../../lib/og";
 import QueueNotice from "../QueueNotice";
 import Readme from "../Readme";
 import Title from "../Title";
-import { README_URL, SOURCE_URL, siteSection } from "../readme";
+import { engineSource, readmeUrl, siteSection, sourceUrl } from "../readme";
 import "../chess.css";
 import "../article.css";
 
@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 export const revalidate = 3600; // look for a new README about once an hour
 
 export default async function ReadPage() {
-  const readme = await siteSection();
+  const source = await engineSource();
+  const readme = await siteSection(source);
   const play = (
     <Button variant="primary" href="/chess/play" className="ch-big">
       Play against JewelBot
@@ -36,14 +37,14 @@ export default async function ReadPage() {
           <Readme markdown={readme} />
         ) : (
           <p>
-            How JewelBot works is written up in its <TextLink href={README_URL}>README on GitHub</TextLink>.
+            How JewelBot works is written up in its <TextLink href={readmeUrl(source)}>README on GitHub</TextLink>.
           </p>
         )}
         <section className="ar-end" aria-label="Links">
           {play}
           <p>
             <TextLink href="/projects/jewelbot">About the project</TextLink>
-            <TextLink href={SOURCE_URL}>Source code</TextLink>
+            <TextLink href={sourceUrl(source)}>Source code</TextLink>
             <TextLink href="https://lichess.org/@/JewelBot">JewelBot on Lichess</TextLink>
           </p>
         </section>

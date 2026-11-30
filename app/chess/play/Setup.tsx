@@ -4,21 +4,26 @@ import { useState } from "react";
 import { Button } from "../../components/ui";
 import { NO_CLOCK, TIME_CONTROLS, freshGame, type Color, type Saved } from "../game";
 import { Tally } from "../Record";
-import type { ChessVersion } from "../../lib/api-types";
+import type { ChessFloorResponse, ChessVersion } from "../../lib/api-types";
+import { clockTime, closingSoon, waitText } from "../floor";
 import { versionName } from "../version";
 
 type Side = Color | "random";
 const SIDES: Array<[Side, string]> = [["white", "White"], ["black", "Black"], ["random", "Random"]];
 
 /** Choose a time control and a colour, then Play. */
-type Props = { last: Saved | null; onPlay: (game: Saved) => void; onCancel?: () => void; busy?: boolean; notice?: string | null; versions?: ChessVersion[] };
+type Props = { last: Saved | null; onPlay: (game: Saved) => void; onCancel?: () => void; busy?: boolean; notice?: string | null; versions?: ChessVersion[]; floor?: ChessFloorResponse | null };
 
-export default function Setup({ last, onPlay, onCancel, busy, notice, versions }: Props) {
+export default function Setup({ last, onPlay, onCancel, busy, notice, versions, floor }: Props) {
   // null follows the current version; picking an older one holds on to it.
   const [picked, setPicked] = useState<string | null>(null);
   const opponent = versions?.find((v) => (picked ? v.version === picked : v.current));
   const [control, setControl] = useState(last ? (last.tc?.id ?? NO_CLOCK) : "5+3");
   const [side, setSide] = useState<Side>("random");
+
+  // With every board taken, the same choices get you a place in line.
+  const closed = Boolean(floor?.closed);
+  const full = Boolean(floor && !floor.closed && !floor.canStart);
 
   function start() {
     const color: Color = side === "random" ? (Math.random() < 0.5 ? "white" : "black") : side;
@@ -55,7 +60,7 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions }
 
       <fieldset>
         <legend>Time control</legend>
-        <p className="ch-note">Minutes each, plus seconds added after every move. JewelBot plans its thinking around this clock.</p>
+        <p className="ch-note">Minutes each, plus seconds added after every move. JewelBot plans its thinking around this clock, and it helps estimate the wait for whoever is in line behind you.</p>
         <div className="ch-options ch-options-time">
           {TIME_CONTROLS.map((t) => (
             <label key={t.id}>
@@ -96,8 +101,19 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions }
             {notice}
           </p>
         ) : null}
-        <Button variant="primary" type="submit" className="ch-big" disabled={busy}>
-          {busy ? "Setting up the board…" : "Play"}
+        {full && floor ? (
+          <p className="ch-full" role="status">
+            Every board is taken
+            {floor.queue.length ? ` and ${floor.queue.length} ${floor.queue.length === 1 ? "person is" : "people are"} waiting` : ""}. Your wait would be {waitText(floor.waitSeconds)}.
+          </p>
+        ) : null}
+        {floor && closingSoon(floor) ? (
+          <p className="ch-full" role="status">
+            The boards close at {clockTime(floor.mode.schedule.nextStart)} for JewelBot&rsquo;s Lichess hours. A game still going then has 20 minutes to finish.
+          </p>
+        ) : null}
+        <Button variant="primary" type="submit" className="ch-big" disabled={busy || closed}>
+          {closed ? "Boards are closed" : busy ? "Setting up the board…" : full ? "Join the queue" : "Play"}
         </Button>
         {onCancel ? <Button onClick={onCancel}>Back to your game</Button> : null}
       </div>

@@ -2,11 +2,12 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { json, type ChessRecord, type ChessStatusResponse } from "../lib/api-types";
+import { nodeGet } from "./node";
 
 // One status request shared by everything on the page that wants it (the
 // record beside the title, the start screen, the board).
 
-const FRESH_MS = 30_000; // the CDN holds the answer this long anyway
+const FRESH_MS = 30_000;
 
 let value: ChessStatusResponse | null = null;
 /** The newest tally heard for each version, from a finished game on this page. */
@@ -44,8 +45,11 @@ const listeners = new Set<() => void>();
 function load() {
   if (askedAt && Date.now() - askedAt < FRESH_MS) return;
   askedAt = Date.now();
-  fetch("/api/chess/status")
-    .then(json<ChessStatusResponse>)
+  nodeGet("/status")
+    .then(async (r): Promise<ChessStatusResponse> => {
+      if (!r.ok) throw new Error(String(r.status));
+      return { ...(await json<Omit<ChessStatusResponse, "online">>(r)), online: true };
+    })
     .catch((): ChessStatusResponse => ({ online: false, note: "unreachable" }))
     .then((next) => publish(withHeard(next)));
 }

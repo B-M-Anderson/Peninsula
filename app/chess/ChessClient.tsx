@@ -11,14 +11,16 @@ import { usePieceMotion } from "./usePieceMotion";
 import Thinking from "./Thinking";
 import { findVersion, versionName } from "./version";
 import { noteTally } from "./status";
+import { nodePost } from "./node";
+import { BusyLine } from "./Floor";
 import { Tally } from "./Record";
 import { SOUND_KEY, clockText, freshGame, isOver, outcomeText, read, storeSaved, write, type Clocks, type Color, type Saved } from "./game";
 import { applyMove, material, parseFen, premoveTargets, sqIndex, sqName, type Squares } from "./board";
 import "./chess.css";
 
 // The browser draws the board and collects moves (click, drag, keyboard or
-// premove). Every move goes to /api/chess/move with the whole game so far; the
-// desktop node checks it, answers, and sends back the new position.
+// premove). Every move goes to the desktop with the whole game so far; it
+// checks it, answers, and sends back the new position.
 
 const NAME: Record<string, string> = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
 const PREMOVE_PAUSE_MS = 350; // long enough to see Jewel's move before yours goes
@@ -26,6 +28,8 @@ const DRAG_SLOP = 5;
 /** The least a reply takes to appear, so a quick move can still be followed. */
 const MIN_REPLY_MS = 450;
 const FOLD_KEY = "chess-open-";
+/** How often an open game tells the desktop it's still there. */
+const BEAT_MS = 20_000;
 
 let audio: AudioContext | null = null;
 /** A short wooden knock; a capture sits lower. */
@@ -50,9 +54,7 @@ function knock(capture: boolean) {
 
 function engineNote(status: ChessStatusResponse | null): string {
   if (!status) return "Checking on the desktop…";
-  if (!status.online) {
-    return status.note === "not set up yet" ? "The board isn't connected to the desktop yet." : "The desktop that runs JewelBot is off right now, so the board can't take moves.";
-  }
+  if (!status.online) return "The desktop that runs JewelBot is off right now, so the board can't take moves.";
   if (!status.build?.playable) return "The current build can't choose moves yet, so random legal moves stand in.";
   return `The desktop's current build is ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
 }
@@ -216,15 +218,32 @@ export default function ChessClient({ saved, soundOn, status, onNewGame, onRemat
   }
 
   async function ask(moves: string[], reply: boolean, end?: "resign" | "player-timeout" | "jewel-timeout"): Promise<ChessMoveResponse> {
-    const r = await fetch("/api/chess/move", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ moves, reply, clock: reply ? clockFor() : undefined, game: saved.id, end, version: saved.version ?? undefined }),
-      keepalive: Boolean(end), // still sent if the visitor leaves right away
-    });
-    const data = await json<ChessMoveResponse>(r);
+    const body = { moves, reply, clock: reply ? clockFor() : undefined, game: saved.id, tc: tc?.id ?? "none", end, version: saved.version ?? undefined };
+    const data = await json<ChessMoveResponse>(await nodePost("/move", body, { keepalive: Boolean(end) }));
     if (data.ok) noteTally(data.tally);
     return data;
+  }
+
+  // While the game is on screen and unfinished, keep its board. Closing the tab frees it.
+  useEffect(() => {
+    if (over) return;
+    const hello = () => void nodePost("/beat", { game: saved.id }, { timeoutMs: 8000 }).catch(() => {});
+    const timer = window.setInterval(hello, BEAT_MS);
+    const seen = () => {
+      if (!document.hidden) hello();
+    };
+    document.addEventListener("visibilitychange", seen);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", seen);
+    };
+  }, [over, saved.id]);
+
+  /** A move that didn't go through gives back its increment; sending it again adds it again. */
+  function returnIncrement(mine: string | null) {
+    if (!mine || !tc || !record.current.game.moves.length) return;
+    time.current = { ...time.current, [player]: Math.max(0, time.current[player] - tc.incMs) };
+    setClocks({ ...time.current });
   }
 
   function fail(message: string, keepOwed = false) {
@@ -252,17 +271,14 @@ export default function ChessClient({ saved, soundOn, status, onNewGame, onRemat
       if (early > 0) await new Promise((done) => window.setTimeout(done, early));
     } catch {
       if (id === gameId.current) {
-        if (mine && tc && record.current.game.moves.length) {
-          // the increment is added again when the move is re-sent
-          time.current = { ...time.current, [player]: Math.max(0, time.current[player] - tc.incMs) };
-          setClocks({ ...time.current });
-        }
+        returnIncrement(mine);
         fail("Couldn't reach the board. Check your connection and try that move again.", true);
       }
       return;
     }
     if (id !== gameId.current) return; // resigned, a new game, or the page moved on while this one was thinking
     if (!data.ok) {
+      returnIncrement(mine);
       fail(data.error);
       return;
     }
@@ -655,6 +671,7 @@ export default function ChessClient({ saved, soundOn, status, onNewGame, onRemat
         <p className="ch-underboard">
           <Link href="/chess/read">Read how JewelBot works &rarr;</Link>
         </p>
+        <BusyLine />
       </div>
 
       <div className="ch-side">

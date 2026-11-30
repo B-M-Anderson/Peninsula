@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageFrame from "../../components/PageFrame";
 import { Button, TextLink } from "../../components/ui";
 import { openGraphFor } from "../../lib/og";
+import QueueNotice from "../QueueNotice";
 import Readme from "../Readme";
 import Title from "../Title";
 import { README_URL, SOURCE_URL, siteSection } from "../readme";
@@ -29,6 +30,7 @@ export default async function ReadPage() {
   return (
     <PageFrame title={<Title>How JewelBot works</Title>} kicker={<TextLink href="/chess">&larr; JewelBot</TextLink>} maxWidth={680} minHeight="60vh">
       <div className="ar-page">
+        <QueueNotice />
         <p>{play}</p>
         {readme ? (
           <Readme markdown={readme} />

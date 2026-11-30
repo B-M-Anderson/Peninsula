@@ -6,7 +6,7 @@ import { useChessStatus } from "./status";
 import { findVersion, versionName } from "./version";
 
 /** A win-loss-draw tally from JewelBot's side. */
-export function Tally({ record, label }: { record: ChessRecord; label: string }) {
+export function Tally({ record, label }: { record: Pick<ChessRecord, "wins" | "losses" | "draws">; label: string }) {
   // Which number just went up, if one has since this was first shown.
   const [seen, setSeen] = useState({ record, bumped: "" });
   if (seen.record !== record) {
@@ -30,8 +30,15 @@ export function Tally({ record, label }: { record: ChessRecord; label: string })
   );
 }
 
-/** Beside the title: the current version's record on this site. */
+/** Beside the title: the current version's record against visitors here. */
 export default function Record() {
   const current = findVersion(useChessStatus(), null);
-  return current ? <Tally record={current.record} label={`${versionName(current.version)}'s record on this site`} /> : null;
+  return current ? (
+    <span className="ch-score ch-score-site">
+      <span className="ch-score-name">On this site</span>
+      <span className="ch-score-line">
+        <Tally record={current.record} label={`${versionName(current.version)}'s record on this site`} />
+      </span>
+    </span>
+  ) : null;
 }

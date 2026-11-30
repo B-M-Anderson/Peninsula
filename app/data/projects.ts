@@ -63,7 +63,7 @@ The knight comes from Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
 
 **On Lichess** it plays as the bot account JewelBot: https://lichess.org/@/JewelBot
 
-That account is switched off until the evaluation improves, so it stops losing to engines far stronger than it.
+You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
 **Built with** Julia, UCI, Cute Chess and Stockfish for testing, and lichess-bot.`,
     date: "November 25, 2026",
@@ -161,25 +161,28 @@ Finished and in use playing Wii, watching The Matrix, and eventually for use in 
 
   {
     title: "Local-LLM Site Concierge",
-    description: `The **askB.AI** page on this site, answered by a small language model running on an old desktop in my house. No cloud inference, no API key, no data centre.
+    summary: "askB.AI: a small language model on a desktop in my house that answered visitors' questions about me. Retired.",
+    description: `**askB.AI** was a page on this site, answered by a small language model running on an old desktop in my house. No cloud inference, no API key, no data centre.
 
-**The plumbing is the hard part, not the model.** My desktop sits behind NAT with nothing open to the internet, and I wasn't willing to forward a port to run a toy. So the connection only ever runs outward: the Vercel route pushes a job onto an Upstash Redis queue, the desktop long-polls that queue over HTTPS, runs the question against a local Ollama model, and writes the answer back under the job's id. Nothing ever reaches in. The desktop also publishes a heartbeat with a short TTL — if it goes stale the site knows the node is down and says so, in plain language, with links, instead of hanging.
+**It's finished and no longer in use.** I retired it in November 2026, and the same desktop now runs JewelBot, my chess engine, which has its own entry in this list. The picture is a real answer from the last time I switched it on. It's mostly right, but it says it ran independently of external servers, when questions actually passed through Vercel and Upstash.
 
-**Making a public-facing model behave** is most of the remaining work, and it's layered rather than clever:
-- A **regex pre-filter** refuses instruction-extraction and override attempts before the model is ever called, so the cheapest attacks cost nothing to defend.
-- A **hardened system prompt** answers about me only from the profile sections it is given, in third person, and says it doesn't know rather than fill a gap. Private topics, opinions I haven't shared, and anything that would commit me to work get a fixed reply before the model is ever called.
-- **Deterministic rails** catch two specific failure modes a prompt alone won't reliably prevent: impersonating me, and making commitments on my behalf — replying to an offer, agreeing to a date, accepting anything. Those are intercepted rather than negotiated with.
-- **Everything fails closed.** A model error, a relay error, a malformed job — all of them produce no answer, which surfaces as the honest offline message. A wrong answer about a real person is worse than no answer.
+**The plumbing was the hard part, not the model.** My desktop sits behind NAT, and I wasn't willing to forward a port to run a toy. So the connection only ever ran outward: the Vercel route pushed a job onto an Upstash Redis queue, the desktop long-polled that queue over HTTPS, ran the question against a local Ollama model, and wrote the answer back under the job's id. Nothing ever reached in. The desktop also published a heartbeat with a short TTL — if it went stale the site knew the node was down and said so, in plain language, with links, instead of hanging.
 
-**How it answers now.** My profile lives in a private repository, split into short sections. A small router picks the one or two sections that fit each question, without using the model, and the model only sees those. Every answer is written fresh. Twice a month a scheduled job updates the profile from my projects, posts and resume, tests it, and rolls back if anything breaks. If you want a more careful answer, the **Extended thinking** switch reads more of the profile and writes three drafts, keeping the one that sticks closest to it. That takes a minute or two longer. (The model can also reason step by step, but on this CPU that runs past six minutes before it even starts answering.)
+**Making a public-facing model behave** was most of the remaining work, and it was layered rather than clever:
+- A **regex pre-filter** refused instruction-extraction and override attempts before the model was ever called, so the cheapest attacks cost nothing to defend.
+- A **hardened system prompt** answered about me only from the profile sections it was given, in third person, and said it didn't know rather than fill a gap. Private topics, opinions I hadn't shared, and anything that would commit me to work got a fixed reply before the model was ever called.
+- **Deterministic rails** caught two specific failure modes a prompt alone wouldn't reliably prevent: impersonating me, and making commitments on my behalf — replying to an offer, agreeing to a date, accepting anything. Those were intercepted rather than negotiated with.
+- **Everything failed closed.** A model error, a relay error, a malformed job — all of them produced no answer, which showed up as the honest offline message. A wrong answer about a real person is worse than no answer.
 
-**What it gets wrong.** It's a 4-billion-parameter model on a CPU, so it makes mistakes. It can invent details, pick the wrong section and answer a slightly different question, mangle dates and numbers, misstate or overstate my views, and say something isn't available when it is. The profile can be up to two weeks out of date, and when my desktop is off it doesn't answer at all. Use Contact for anything that matters.
+**How it answered in the end.** My profile lived in a private repository, split into short sections. A small router picked the one or two sections that fit each question, without using the model, and the model only saw those. Every answer was written fresh. Twice a month a scheduled job updated the profile from my projects, posts and resume, tested it, and rolled back if anything broke. For a more careful answer, an **Extended thinking** switch read more of the profile and wrote three drafts, keeping the one that stuck closest to it. That took a minute or two longer. (The model could also reason step by step, but on this CPU that ran past six minutes before it even started answering.)
 
-**What the visitor sees.** The \`/ask\` page shows which model is loaded, the machine it's running on, your position in the queue, and whether the desktop is even awake. When the desktop is off, the page still shows the last numbers it reported and says when that was, instead of an empty panel. There's a passphrase fast-lane that jumps the queue for people I've given it to. It's deliberately un-magical: the point is that a small model on a normal computer in a house can do this, and you can watch it happen.
+**What it got wrong.** It was a 4-billion-parameter model on a CPU, so it made mistakes. It could invent details, pick the wrong section and answer a slightly different question, mangle dates and numbers, misstate or overstate my views, and say something wasn't available when it was. The profile could be up to two weeks out of date, and when my desktop was off it didn't answer at all.
+
+**What the visitor saw.** The \`/ask\` page showed which model was loaded, the machine it was running on, your position in the queue, and whether the desktop was even awake. When the desktop was off, the page still showed the last numbers it had reported and said when that was, instead of an empty panel. There was a passphrase fast-lane that jumped the queue for people I'd given it to. It was deliberately un-magical: the point was that a small model on a normal computer in a house can do this, and you could watch it happen.
 
 **Built with** Next.js API routes and Upstash Redis on the site side; a single-file Python poller, Ollama and systemd on the desktop side.
 
-It must be noted with such a machine running it hard indefinitely is a lot, so it often shuts down and auto-reboot systems fail. I'm working to improve this, which may include switching from Linux Mint, which I am now comfortable enough to do, to something with even less overhead. A headless distro may be in order for such a project.`,
+Running a model hard on a machine like that was a lot to ask of it: it often shut down, and the automatic restarts didn't always work.`,
     githubUrl: "https://github.com/B-M-Anderson/peninsula",
     date: "September 23, 2026",
     skills: [
@@ -195,12 +198,14 @@ It must be noted with such a machine running it hard indefinitely is a lot, so i
       "systemd",
     ],
     importantSkills: ["Local LLMs", "System Design", "Security Design"],
-    media: "none",
+    media: "photo",
+    imageUrl: "/Previews/AskBAI.png",
+    imageAspect: 1584 / 1562,
     aiUsage: 80,
-    completion: 82,
+    completion: 100,
     thumbnailUrl: "/thumbnails/concierge.png",
     thumbnailDarkUrl: "/thumbnails/concierge-dark.png",
-    wip: true,
+    wip: false,
     ongoing: false,
     terminated: false,
     completed: true,
@@ -309,7 +314,7 @@ Its most useful feature is **pairs**: two clips joined into one item, composited
 My personal website, built from scratch with **Next.js, TypeScript and Tailwind CSS** and hosted on **Vercel** with a custom domain.
 
 It started in November 2025 as a project list and a resume. It's been redesigned twice since then, the second time into the brown and tan look it has now, and a lot got added along the way:
-- **askB.AI**, where a small language model on an old desktop in my house answers questions about me. It has its own entry in this list.
+- **askB.AI**, where a small language model on an old desktop in my house answered questions about me. It's retired now, and has its own entry in this list.
 - A **Recent posts** feed that pulls in my YouTube and Substack uploads by itself every 15 minutes.
 - Software-themed versions of three pages, each with a plain view that phones get by default. Projects is a MATLAB desktop with a working Command Window, askB.AI is a Jupyter notebook and Contact is a plasmid map.
 - An **activity.mlx** tab in the MATLAB view with my latest videos, posts and GitHub commits (the plain view has the same thing under the project list), plus editor tabs that open and close like the real program.

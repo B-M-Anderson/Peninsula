@@ -30,7 +30,11 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Piece drawings rarely change: browsers keep them for a week instead of asking every visit.
+      { source: "/chess/:file([a-z]{2}\\.svg)", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+    ];
   },
 };
 

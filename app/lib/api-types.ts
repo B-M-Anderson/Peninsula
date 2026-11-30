@@ -65,6 +65,133 @@ export type PhotosResponse = {
 
 export type UploadResponse = { ok?: true; url?: string; error?: string };
 
+// ---- Chess (/chess) ----------------------------------------------------------
+// The browser talks straight to the desktop node (~/chess-host on the
+// OptiPlex; see app/chess/node.ts). These are the shapes it answers with. It
+// referees every move, hands out boards, runs the queue and keeps the records.
+
+export type ChessOutcome = {
+  over: boolean;
+  /** "1-0", "0-1", "1/2-1/2" */
+  result: string | null;
+  /** python-chess termination name: "checkmate", "stalemate", "insufficient_material", "threefold_repetition", ... */
+  reason: string | null;
+  winner?: "white" | "black" | null;
+};
+
+export type ChessGame = {
+  fen: string;
+  /** Every move so far, UCI ("e2e4", "e7e8q"). The node is stateless: the page sends this back each turn. */
+  moves: string[];
+  san: string[];
+  turn: "white" | "black";
+  check: boolean;
+  /** Legal moves for the side to move, UCI. */
+  legal: string[];
+  outcome: ChessOutcome;
+};
+
+/** Jewel's own search report. `cp` (hundredths of a pawn) and `mate` are from White's side. */
+export type ChessSearch = {
+  depth: number;
+  cp: number | null;
+  mate: number | null;
+  /** One entry per depth; `ms` counts from the start of the search. */
+  depths?: Array<{ depth: number; ms: number; cp: number | null; mate: number | null }>;
+};
+
+/** How long JewelBot meant to think. `wantedMs` is its own time rule; `budgetMs` is that after the site's cap. */
+export type ChessTiming = { mode: "fixed" | "clock"; budgetMs: number; wantedMs: number; clockMs?: number; incrementMs?: number };
+
+export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null; timing?: ChessTiming };
+
+export type ChessMoveResponse =
+  /** `reply.by: "random"` means Jewel could not answer and a random legal move stood in. */
+  | ({ ok: true; reply: ChessReply | null; tally?: { version: string; record: ChessRecord } } & ChessGame)
+  /** `full`: every board is taken. `closed`: the boards are shut, e.g. while JewelBot is on Lichess. */
+  | { ok: false; error: string; full?: boolean; closed?: "lichess" | "switching" };
+
+/** JewelBot's results on this site, kept by the desktop. `recent` is oldest first. */
+export type ChessRecord = { wins: number; losses: number; draws: number; recent: Array<"W" | "L" | "D">; since: string | null };
+
+/** A version that can be played. Each keeps its own record. */
+export type ChessVersion = { version: string; current: boolean; commit: string | null; committedAt: string | null; record: ChessRecord };
+
+export type ChessStatusResponse = {
+  online: boolean;
+  /** Newest first. */
+  versions?: ChessVersion[];
+  /** Games under way on the desktop, the most it will run at once, and how many are waiting. */
+  boards?: { playing: number; cap: number; waiting: number };
+  mode?: ChessMode;
+  lichess?: ChessLichess | null;
+  engine?: { state: "idle" | "starting" | "ready" | "missing" | "failed"; name: string | null; error: string | null };
+  build?: {
+    version?: string | null;
+    commit: string | null;
+    message: string | null;
+    committedAt: string | null;
+    deployedAt: string | null;
+    playable: boolean;
+  };
+  note?: string;
+};
+
+type Score = { wins: number; losses: number; draws: number };
+
+/** JewelBot's numbers on Lichess. `byVersion` only covers games played since versions were tracked. */
+export type ChessLichess = {
+  username: string;
+  url: string;
+  ratings: Array<{ speed: string; rating: number; provisional: boolean; games: number }>;
+  total: Score & { games: number; rated: number };
+  byVersion: Array<Score & { version: string; games: number; rated: number; ratings: Record<string, { from: number; to: number; games: number }>; opponentAverage: number | null; performance: number | null }>;
+  untracked: number;
+  /** Newest first. */
+  recent: Array<{ id: string; version: string | null; result: "W" | "L" | "D"; rated: boolean; speed: string | null; color: "white" | "black"; opponent: string; opponentRating: number | null; ratingDiff: number | null; at: number | null }>;
+  /** A link to the game being played now, if there is one. */
+  current?: string | null;
+  fetchedAt: number | null;
+};
+
+/** The live picture: every board in use, every engine, and the line. Boards carry no player or game id. */
+export type ChessFloorResponse = {
+  ok: true;
+  /** The desktop's clock, Unix seconds. */
+  now: number;
+  closed: "lichess" | "switching" | null;
+  cap: number;
+  playing: number;
+  /** Free boards being held for the front of the line. */
+  held: number;
+  boards: Array<{ slot: number; serial: number; tc: string; fen: string; last: string | null; plies: number; jewel: "white" | "black" | null; thinking: boolean; seconds: number }>;
+  engines: Array<{ engine: number; state: "idle" | "thinking" | "starting" | "off"; board?: number | null; depth?: number; ms?: number; budgetMs?: number }>;
+  queue: Array<{ tc: string; ready: boolean; waitSeconds: number }>;
+  canStart: boolean;
+  /** Estimated wait for someone joining now. */
+  waitSeconds: number;
+  typicalSeconds: Record<string, number>;
+  /** How many finished games the estimates have learned from. */
+  measured: number;
+  lichessGame?: string | null;
+  mode: ChessMode;
+};
+
+/** Where JewelBot is playing, this site or Lichess, and its daily Lichess hours. */
+export type ChessMode = {
+  mode: "web" | "lichess";
+  choice: "auto" | "web" | "lichess";
+  phase: string;
+  since: string | null;
+  /** `on`: the hours are being followed. `nextStart` and `nextEnd` are Unix seconds. */
+  schedule: { start: string; end: string; on: boolean; zone: string; nextStart: number; nextEnd: number };
+};
+
+export type ChessQueueResponse =
+  /** `ready`: start now (`offerSeconds` counts down if a board is held for you). `out`: not in line. */
+  | { ok: true; state: "queued" | "ready" | "out" | "closed"; position?: number; length?: number; tc?: string; waitSeconds?: number; offerSeconds?: number; why?: "lichess" | "switching" }
+  | { ok: false; error: string };
+
 /** `fetch(...).then(json<T>)` — one place to say what a response is. */
 export function json<T>(r: Response): Promise<T> {
   return r.json() as Promise<T>;

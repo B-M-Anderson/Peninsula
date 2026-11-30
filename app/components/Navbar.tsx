@@ -9,7 +9,6 @@ import { RESUME_PATH, SITE_NAME } from "../data/site";
 import { Button } from "./ui";
 import { THEME_COLOR, readTheme, serverTheme, subscribeTheme, toggleTheme } from "../lib/theme";
 import { OPEN_PALETTE_EVENT } from "./CommandPalette";
-import { NodeDot } from "./NodeStatus";
 
 // The mark and name also lead home; Home is listed too so it is never a guess.
 const links = [
@@ -17,13 +16,14 @@ const links = [
   { href: "/projects", label: "Projects" },
   { href: "/posts", label: "Posts" },
   { href: "/about", label: "About" },
-  { href: "/ask", label: "askB.AI" },
+  { href: "/chess", label: "JewelBot" },
   { href: "/contact", label: "Contact" },
 ];
 
 // Phone-width store, so the hide-on-scroll behaviour follows the viewport if it
 // is resized or rotated rather than whatever it was on first paint.
-const PHONE_QUERY = "(max-width: 639px)";
+// Below this the links move into the Menu button (Tailwind's `md`).
+const PHONE_QUERY = "(max-width: 767px)";
 function subscribePhone(cb: () => void) {
   const mq = window.matchMedia(PHONE_QUERY);
   mq.addEventListener("change", cb);
@@ -101,10 +101,10 @@ export default function Navbar() {
         {/* Left: mark + name */}
         <Link href="/" className="flex items-center gap-2.5 min-w-0 flex-shrink-0 rounded-sm">
           <Mark size={26} />
-          {/* The name is the link's accessible name at every width; phones only show the mark */}
-          <span className="sr-only sm:hidden">{SITE_NAME}</span>
+          {/* The name is the link's accessible name at every width; it's written out only on wide screens */}
+          <span className="sr-only lg:hidden">{SITE_NAME}</span>
           <span
-            className="hidden sm:block whitespace-nowrap"
+            className="hidden lg:block whitespace-nowrap"
             style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-lg)", letterSpacing: "-0.015em", color: "var(--text-strong)" }}
           >
             {SITE_NAME}
@@ -113,8 +113,8 @@ export default function Navbar() {
 
         {/* Links + toggle. On narrow screens the links scroll horizontally between
             the pinned identity (left) and the toggle (right). */}
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-          <ul className="hidden sm:flex gap-1 sm:gap-2 items-center min-w-0 m-0 p-0 list-none" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-sm)" }}>
+        <div className="flex items-center gap-2 lg:gap-4 min-w-0">
+          <ul className="hidden md:flex gap-1 lg:gap-2 items-center min-w-0 m-0 p-0 list-none" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-sm)" }}>
             {links.map(({ href, label }) => {
               const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -125,7 +125,6 @@ export default function Navbar() {
                     className="md-nav-link block whitespace-nowrap px-2 py-2 rounded-sm"
                   >
                     {label}
-                    {href === "/ask" ? <NodeDot withLabel /> : null}
                   </Link>
                 </li>
               );
@@ -133,11 +132,21 @@ export default function Navbar() {
           </ul>
 
           {/* The resume is one click from every page on anything wider than a phone */}
-          <span className="hidden sm:block flex-shrink-0">
+          <span className="hidden md:block flex-shrink-0">
             <Button size="sm" variant="secondary" href={RESUME_PATH} newTab iconLeft={<FileText size={13} />}>
               Resume
             </Button>
           </span>
+
+          {/* Phones: JewelBot is its logo in the bar instead of a line in the menu. */}
+          <Link href="/chess" aria-label="JewelBot" aria-current={pathname === "/chess" || pathname.startsWith("/chess/") ? "page" : undefined} className="nav-jewel md:hidden flex-shrink-0 grid place-items-center -my-1">
+            <span aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="thumb-light" src="/thumbnails/jewel.png" alt="" width={30} height={30} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="thumb-dark" src="/thumbnails/jewel-dark.png" alt="" width={30} height={30} />
+            </span>
+          </Link>
 
           {/* The command prompt: jump to any page or project, or run a command.
               Also opens with Ctrl/Cmd+K. */}
@@ -173,7 +182,7 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="nav-sheet"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="md-theme-btn sm:hidden flex-shrink-0 grid place-items-center -my-1"
+            className="md-theme-btn md:hidden flex-shrink-0 grid place-items-center -my-1"
             style={{ width: 44, height: 44, borderRadius: "var(--radius-sm)" }}
           >
             {menuOpen ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
@@ -181,15 +190,14 @@ export default function Navbar() {
         </div>
       </nav>
       {menuOpen ? (
-        <div id="nav-sheet" className="nav-sheet sm:hidden">
+        <div id="nav-sheet" className="nav-sheet md:hidden">
           <ul>
-            {links.map(({ href, label }) => {
+            {links.filter(({ href }) => href !== "/chess").map(({ href, label }) => {
               const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <li key={href}>
                   <Link href={href} aria-current={active ? "page" : undefined} className="nav-sheet-link" onClick={() => setMenuOn(null)}>
                     {label}
-                    {href === "/ask" ? <NodeDot withLabel /> : null}
                   </Link>
                 </li>
               );

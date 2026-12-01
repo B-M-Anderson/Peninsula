@@ -32,6 +32,8 @@ Personal portfolio site (Next.js 16 + TypeScript + Tailwind v4), deployed on Ver
 
 Switched off on purpose, to be restored later; notes elsewhere in this file that describe them are about the "on" state. Every code change is tagged `YT/SUBSTACK OFF` (search for it). To restore: undo each tagged change, and rename `app/_posts` back to `app/posts` and `app/api/_posts` back to `app/api/posts`.
 
+The X account is off too, tagged `X OFF` (links, share-card creator, structured data).
+
 ## Pages & routes (current)
 
 - `/` home hub, `/projects` (+ `/projects/<slug>`), `/posts`, `/about`, `/chess` (labelled **JewelBot**; `/chess/play`, `/chess/read`), `/contact` — in the navbar.

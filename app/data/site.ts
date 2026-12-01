@@ -54,7 +54,10 @@ export const YOUTUBE_CHANNEL_ID = "UCY7H6pvaCxxdUModczjw_ew";
 // export const YOUTUBE_URL: string | null = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
 export const YOUTUBE_URL: string | null = null;
 export const X_HANDLE = "Bennett4Now";
-export const X_URL: string | null = `https://x.com/${X_HANDLE}`;
+// X OFF: to turn X back on, restore this line and delete the null one.
+// Other pieces are tagged "X OFF".
+// export const X_URL: string | null = `https://x.com/${X_HANDLE}`;
+export const X_URL: string | null = null;
 
 export const GITHUB_USER = "B-M-Anderson";
 export const GITHUB_URL = `https://github.com/${GITHUB_USER}`;

@@ -23,7 +23,6 @@ function handleOf(url: string): string {
 }
 
 /* The page's words. */
-const NOTE = "Context in the first message, please";
 const LEDE = <>Email, phone or LinkedIn all work. Say what it&rsquo;s about in your first message, or it will likely be ignored.</>;
 
 export default function ContactPage() {
@@ -39,7 +38,7 @@ export default function ContactPage() {
   const features: Feature[] = rows.map((r) => ({ key: r.key, label: r.label, value: r.value, href: r.href, rel: r.rel, copy: r.copy, newTab: r.newTab, span: spans[r.key] }));
 
   return (
-    <PageFrame title="Get in touch" subtitle={NOTE} minHeight="60vh">
+    <PageFrame title="Get in touch" minHeight="60vh">
       <PlasmidContact features={features} lede={LEDE} />
     </PageFrame>
   );

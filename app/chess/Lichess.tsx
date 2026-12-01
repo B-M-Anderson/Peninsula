@@ -77,7 +77,7 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
   return (
     <section className="ch-byversion" aria-labelledby="ch-byversion-title">
       <h2 id="ch-byversion-title">Progress by version</h2>
-      <p>Every time I change the version number, the old JewelBot stays playable and keeps its own record, so you can see whether the new one is actually better.</p>
+      <p>When I change the version number, you can still play the old JewelBot and it keeps its own record, so you can check whether the new one is really any better.</p>
       <p className="ch-tablehead">
         <b>Table {table}.</b> Each version&rsquo;s results.
       </p>

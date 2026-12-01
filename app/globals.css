@@ -1254,162 +1254,160 @@ html.dark .ba-mark-dark {
 }
 
 /* ---- Home ---------------------------------------------------------------- */
+/* Text on one grid, no cards: ruled sections, a label rail, dates at the right. */
+.pg.home {
+  max-width: 1040px;
+}
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(32px, 6vw, 80px);
-  padding-top: var(--space-4);
+  gap: var(--space-9);
+  padding-bottom: var(--space-8);
 }
+/* The leaf sizes with its column, so it follows the window width and zoom. */
 .home-leaf {
-  max-width: 560px;
   width: 100%;
+  max-width: 440px;
   justify-self: center;
 }
 .home-intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   min-width: 0;
 }
-.home-tagline {
+.home-intro p {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
+}
+.home-tagline {
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .home-name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(42px, 5.6vw, 68px);
-  line-height: 1.02;
+  font-size: clamp(38px, 4.6vw, 54px);
+  line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--text-strong);
   text-wrap: balance;
 }
+.home-intro .home-ask-label {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-3xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--highlight-text);
+}
+.home-ask {
+  max-width: 52ch;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--text-strong);
+  text-wrap: pretty;
+}
+.home-blurb {
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-muted);
+}
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-2);
+}
+/* The hero fact line on /about. */
 .home-facts {
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--text-muted);
 }
-.home-status {
+.home-sec {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: var(--space-5);
-  margin: var(--space-10) 0 var(--space-6);
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-4) var(--space-7);
+  padding: var(--space-7) 0;
+  border-top: 1px solid var(--border-default);
 }
-.home-status-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-}
-.home-status-card dt {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.home-sec > h2 {
+  margin: 0;
   font-family: var(--font-mono);
+  font-weight: 500;
   font-size: var(--text-3xs);
+  line-height: 24px;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.home-status-card[data-lead] dt {
-  color: var(--highlight-text);
-}
-.home-status-card dd {
+.home-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-7);
+}
+.home-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-5);
+}
+.home-entry h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+.home-when {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-3xs);
+  color: var(--text-muted);
+}
+.home-entry p {
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
   color: var(--text-body);
 }
-
-/* The hub: one tile per section of the site, each leading to its own page. */
-.hub {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-5);
+.home-entry .home-org {
+  color: var(--text-muted);
 }
-.hub-tile {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-  transition: border-color 0.2s var(--ease-standard);
+.home-points {
+  list-style: disc;
+  margin: var(--space-3) 0 0;
+  padding-left: 1.1em;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-body);
 }
-.hub-tile:hover {
-  border-color: var(--border-default);
-}
-.hub-wide {
-  grid-column: span 4;
-}
-/* Projects has the top row to itself while Posts is off. */
-.hub .hub-full {
-  grid-column: 1 / -1;
-}
-/* the bottom row has two tiles, so each takes half */
-.hub-half {
-  grid-column: span 3;
-}
-.hub-tile > :last-child {
-  margin-top: auto;
-}
-.hub-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  flex-wrap: wrap;
-}
-.hub-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--text-xl);
-  color: var(--text-strong);
-}
-.hub-head h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-.hub-head h2 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-}
-.hub-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.hub-rows > li + li {
-  border-top: 1px solid var(--border-subtle);
-}
-.hub-row {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
-  padding: var(--space-4) 0;
+.home-entry-link {
+  display: block;
   color: inherit;
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
-.hub-row:hover .hub-row-title {
+.home-entry-link:hover h3 {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
+.home-more {
+  margin: var(--space-6) 0 0;
+}
+.home-entry .home-more {
+  margin-top: var(--space-4);
+}
+
 .hub-thumb {
   width: 44px;
   height: 44px;
@@ -1426,36 +1424,35 @@ html:not(.light) .thumb-light { display: none; }
 html:not(.light) .thumb-dark { display: block; }
 /* The desktop-status light (navbar, phone menu, home tile). Filled green is on;
    an amber ring is off, so the difference does not rest on colour alone. */
-.hub-row-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.hub-row-title {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-strong);
-  line-height: 1.4;
-}
-.hub-row-sub,
-.hub-text {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--text-muted);
-}
-.hub-chips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+/* Wide screens: experience on the left, projects over education on the right. */
+@media (min-width: 1440px) {
+  .pg.home {
+    max-width: var(--max-width);
+  }
+  /* Same columns and gap as below, so the leaf centres over Experience. */
+  .home-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .home-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: var(--space-10);
+    border-top: 1px solid var(--border-default);
+  }
+  .home-body > .home-sec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .home-body > [aria-labelledby="home-experience"] {
+    grid-row: 1 / span 2;
+    border-top: 0;
+  }
+  .home-body > [aria-labelledby="home-projects"] {
+    border-top: 0;
+  }
 }
 
 /* ---- Projects index ------------------------------------------------------ */
@@ -1802,13 +1799,6 @@ html:not(.light) .thumb-dark { display: block; }
 
 /* ---- Narrow screens ------------------------------------------------------ */
 @media (max-width: 959px) {
-  .hub-tile,
-  .hub-wide {
-    grid-column: span 3;
-  }
-  .hub-wide {
-    grid-column: 1 / -1;
-  }
   .proj-page,
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1824,14 +1814,17 @@ html:not(.light) .thumb-dark { display: block; }
   }
   .home-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--space-7);
   }
   .home-leaf {
-    max-width: 360px;
+    max-width: clamp(180px, 56vw, 300px);
   }
-  .hub-tile,
-  .hub-wide {
-    grid-column: 1 / -1;
+  .home-sec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-entry-top {
+    flex-direction: column;
+    gap: var(--space-1);
   }
   .proj-next {
     grid-template-columns: minmax(0, 1fr);

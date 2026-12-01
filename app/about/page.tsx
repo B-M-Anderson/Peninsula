@@ -84,7 +84,7 @@ export default function AboutPage() {
       </div>
 
       <section aria-labelledby="skills-heading" className="about-section">
-        <SectionHeading kicker="What I can do" id="skills-heading">Skills</SectionHeading>
+        <SectionHeading id="skills-heading">Skills</SectionHeading>
         <div style={{ maxWidth: 860 }}>
           <SkillsSection />
         </div>

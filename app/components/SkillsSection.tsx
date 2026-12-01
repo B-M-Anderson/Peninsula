@@ -109,9 +109,6 @@ const LABEL: Record<string, string> = {
 };
 const labelOf = (name: string) => LABEL[name] ?? name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-/** The group names and sizes, for places that only point at the full list. */
-export const SKILL_GROUPS = categories.map((c) => ({ name: labelOf(c.name), count: c.skills.length }));
-
 export default function SkillsSection() {
   const items: AccordionItem[] = categories.map((cat) => {
     const sorted = [...cat.skills].sort((a, b) => Number(b.strong) - Number(a.strong));

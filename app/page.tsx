@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import Thumb from "./components/Thumb";
 import Link from "next/link";
-import { FileText, Linkedin, Github } from "lucide-react";
+import { FileText } from "lucide-react";
 import LeafLogo from "./components/brand/LeafLogo";
-import { SKILL_GROUPS } from "./components/SkillsSection";
-import { Badge, Button, Dotted, TextLink, statusLabel } from "./components/ui";
+import { Button, Dotted, TextLink, statusLabel } from "./components/ui";
 import { typeset } from "./lib/typeset";
 import { openGraphFor } from "./lib/og";
-import { projectCounts, publishedProjects, projectSlug, statusOf, summaryOf } from "./data/projects";
+import { featuredProjects, projectSlug, publishedProjects, statusOf, summaryOf, type Project } from "./data/projects";
+import { EDUCATION, EXPERIENCE } from "./data/experience";
 // YT/SUBSTACK OFF
 // import { postLabel } from "./data/posts";
 // YT/SUBSTACK OFF
 // import { getPosts } from "./lib/posts";
 import {
   BLURB,
+  CONTACT_MAILTO,
   CURRENTLY,
   GITHUB_URL,
-  HERO_FACTS,
   LINKEDIN_URL,
   RESUME_PATH,
   SITE_NAME,
@@ -27,7 +26,7 @@ import {
   X_URL,
 } from "./data/site";
 
-// The page is built once and refreshed every 15 minutes so the Posts tile is in
+// The page is built once and refreshed every 15 minutes so the Posts list is in
 // the HTML on first paint (see app/lib/posts.ts).
 export const revalidate = 900;
 
@@ -43,17 +42,20 @@ export const metadata: Metadata = {
 //   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 // }
 
+/** The note at a project's right edge: its year, led by its status until it is complete. */
+function projectWhen(p: Project): string {
+  const status = statusOf(p);
+  const year = String(new Date(p.date).getFullYear());
+  return status === "complete" ? year : `${statusLabel[status]} · ${year}`;
+}
+
 /**
- * The front page is a hub, not an article: who I am and what I'm looking for
- * in the first screen, then one tile per section of the site, each showing its
- * newest few things and leading to its own page.
+ * The front page reads like a resume: who I am and what I'm looking for, then
+ * experience, selected projects and education, as text under ruled headings.
  */
 export default async function HomePage() {
   // YT/SUBSTACK OFF
   // const posts = [...(await getPosts())].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-  // Newest first, so the tile leads with whatever was worked on last.
-  const newest = [...publishedProjects].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3);
-  const counts = projectCounts();
 
   // Structured data: who this site is about, and the profiles it links to.
   const person = {
@@ -67,125 +69,123 @@ export default async function HomePage() {
   };
 
   return (
-    <main id="main" tabIndex={-1} className="pg md-dapple">
+    <main id="main" tabIndex={-1} className="pg home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
 
-      {/* Hero: the leaf grown for this visit beside the introduction. On a phone the leaf comes first. */}
+      {/* The leaf grown for this visit, left of the introduction (above it on a phone). */}
       <section className="home-hero" aria-labelledby="home-name">
         <div className="home-leaf">
           <LeafLogo />
         </div>
         <div className="home-intro">
-          <p className="home-tagline">{SITE_TAGLINE}</p>
-          <h1 id="home-name" className="home-name">{SITE_NAME}</h1>
-          <p className="home-facts">
-            <Dotted items={HERO_FACTS} />
+          <p className="home-tagline">
+            <Dotted items={[...SITE_TAGLINE.split(" · "), "Ames, IA"]} />
           </p>
-          <p className="md-lede" style={{ margin: 0 }}>{typeset(BLURB)}</p>
-          <div style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", alignItems: "center" }}>
+          <h1 id="home-name" className="home-name">{SITE_NAME}</h1>
+          <div>
+            <p className="home-ask-label">Looking for</p>
+            <p className="home-ask">{typeset(CURRENTLY.lookingFor)}</p>
+          </div>
+          <p className="home-blurb">{typeset(BLURB)}</p>
+          <div className="home-links">
             <Button variant="primary" href={RESUME_PATH} newTab iconLeft={<FileText size={15} />}>
               Resume (PDF)
             </Button>
-            <Button variant="secondary" href={LINKEDIN_URL} rel="me" iconLeft={<Linkedin size={15} />}>
-              LinkedIn
-            </Button>
-            <Button variant="secondary" href={GITHUB_URL} rel="me" iconLeft={<Github size={15} />}>
-              GitHub
-            </Button>
+            <TextLink href={CONTACT_MAILTO}>Email</TextLink>
+            <TextLink href={LINKEDIN_URL} rel="me">LinkedIn</TextLink>
+            <TextLink href={GITHUB_URL} rel="me">GitHub</TextLink>
           </div>
         </div>
       </section>
 
-      {/* The two lines a recruiter or collaborator wants first. */}
-      <dl className="home-status">
-        <div className="home-status-card" data-lead="">
-          <dt>
-            Looking for
-          </dt>
-          <dd>{typeset(CURRENTLY.lookingFor)}</dd>
-        </div>
-        <div className="home-status-card">
-          <dt>
-            Now
-          </dt>
-          <dd>{typeset(CURRENTLY.now)}</dd>
-        </div>
-      </dl>
-
-      {/* One tile per section of the site. */}
-      <div className="hub">
-        <section className="hub-tile hub-wide hub-full" aria-labelledby="hub-projects">
-          <div className="hub-head">
-            <h2 id="hub-projects"><Link href="/projects">Projects</Link></h2>
-            <span className="md-label"><Dotted items={[`${counts.total} projects`, `${counts.byStatus.complete} complete`, counts.latestLabel ? `updated ${counts.latestLabel}` : null]} /></span>
-          </div>
-          <ul className="hub-rows">
-            {newest.map((p) => {
-              const status = statusOf(p);
-              return (
-                <li key={p.title}>
-                  <Link href={`/projects/${projectSlug(p)}`} className="hub-row">
-                    <Thumb project={p} size={44} />
-                    <span className="hub-row-text">
-                      <span className="hub-row-title">
-                        {p.title} <Badge status={status}>{statusLabel[status]}</Badge>
-                      </span>
-                      <span className="hub-row-sub">{summaryOf(p)}</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <TextLink href="/projects" arrow>{`All ${publishedProjects.length} projects`}</TextLink>
-        </section>
-
-        {/* YT/SUBSTACK OFF: also drop "hub-full" from the Projects tile above when restoring.
-        <section className="hub-tile" aria-labelledby="hub-posts">
-          <div className="hub-head">
-            <h2 id="hub-posts"><Link href="/posts">Posts</Link></h2>
-          </div>
-          {posts.length ? (
-            <ul className="hub-rows">
-              {posts.map((p) => (
-                <li key={`${p.date}-${p.url}`}>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="hub-row">
-                    <span className="hub-row-text">
-                      <span className="md-label">{postLabel(p)} · {postDate(p.date)}</span>
-                      <span className="hub-row-title">{p.title}</span>
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="hub-text">Nothing published yet.</p>
-          )}
-          <TextLink href="/posts" arrow>All posts</TextLink>
-        </section>
-        */}
-
-        <section className="hub-tile hub-half" aria-labelledby="hub-about">
-          <div className="hub-head">
-            <h2 id="hub-about"><Link href="/about">About</Link></h2>
-          </div>
-          <ul className="hub-chips" aria-label="Skill groups">
-            {SKILL_GROUPS.map((g) => (
-              <li key={g.name} className="md-chip">
-                {g.name} <span style={{ color: "var(--text-faint)" }}>{g.count}</span>
+      {/* One column; two on a wide screen (see .home-body). */}
+      <div className="home-body">
+        <section className="home-sec" aria-labelledby="home-experience">
+          <h2 id="home-experience">Experience</h2>
+          <ul className="home-list">
+            {EXPERIENCE.map((e) => (
+              <li key={e.role} className="home-entry">
+                <div className="home-entry-top">
+                  <h3>{e.role}</h3>
+                  <span className="home-when">{e.when}</span>
+                </div>
+                <p className="home-org">{e.org}</p>
+                {e.points.length > 1 ? (
+                  <ul className="home-points">
+                    {e.points.map((point) => <li key={point}>{typeset(point)}</li>)}
+                  </ul>
+                ) : (
+                  <p>{typeset(e.points[0] ?? "")}</p>
+                )}
               </li>
             ))}
           </ul>
-          <TextLink href="/about" arrow>Skills and background</TextLink>
         </section>
 
-        <section className="hub-tile hub-half" aria-labelledby="hub-contact">
-          <div className="hub-head">
-            <h2 id="hub-contact"><Link href="/contact">Contact</Link></h2>
+        <section className="home-sec" aria-labelledby="home-projects">
+          <h2 id="home-projects">Selected projects</h2>
+          <div>
+            <ul className="home-list">
+              {featuredProjects().map((p) => (
+                <li key={p.title} className="home-entry">
+                  <Link href={`/projects/${projectSlug(p)}`} className="home-entry-link">
+                    <div className="home-entry-top">
+                      <h3>{p.title}</h3>
+                      <span className="home-when">{projectWhen(p)}</span>
+                    </div>
+                    <p>{summaryOf(p)}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="home-more">
+              <TextLink href="/projects" arrow>{`All ${publishedProjects.length} projects`}</TextLink>
+            </p>
           </div>
-          <p className="hub-text">Email, phone or LinkedIn all work. Say what it&rsquo;s about in your first message.</p>
-          <TextLink href="/contact" arrow>Get in touch</TextLink>
+        </section>
+
+        {/* YT/SUBSTACK OFF
+        <section className="home-sec" aria-labelledby="home-posts">
+          <h2 id="home-posts">Posts</h2>
+          <div>
+            {posts.length ? (
+              <ul className="home-list">
+                {posts.map((p) => (
+                  <li key={`${p.date}-${p.url}`} className="home-entry">
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="home-entry-link">
+                      <div className="home-entry-top">
+                        <h3>{p.title}</h3>
+                        <span className="home-when">{postLabel(p)} · {postDate(p.date)}</span>
+                      </div>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Nothing published yet.</p>
+            )}
+            <p className="home-more">
+              <TextLink href="/posts" arrow>All posts</TextLink>
+            </p>
+          </div>
+        </section>
+        */}
+
+        <section className="home-sec" aria-labelledby="home-education">
+          <h2 id="home-education">Education</h2>
+          <div className="home-entry">
+            <div className="home-entry-top">
+              <h3>{EDUCATION.degree}</h3>
+              <span className="home-when">{EDUCATION.when}</span>
+            </div>
+            <p className="home-org">
+              <Dotted items={[EDUCATION.school, EDUCATION.minor]} />
+            </p>
+            <p className="home-more">
+              <TextLink href="/about" arrow>Skills and background</TextLink>
+            </p>
+          </div>
         </section>
       </div>
     </main>

@@ -23,10 +23,8 @@ function ledger(): string[] {
   const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
   const n = publishedProjects.length;
   const c = projectCounts();
-  // Every project lands in exactly one of these, so the ledger adds up to n.
-  const parts = [`${n} ${n === 1 ? "project" : "projects"}`, span, `${c.byStatus.complete} complete`, `${c.inProgress} in progress`];
-  if (c.byStatus.shelved) parts.push(`${c.byStatus.shelved} shelved`);
-  if (c.byStatus.terminated) parts.push(`${c.byStatus.terminated} stopped`);
+  // No per-status counts here: the filter buttons right below show them.
+  const parts = [`${n} ${n === 1 ? "project" : "projects"}`, span];
   if (c.latestLabel) parts.push(`updated ${c.latestLabel}`);
   return parts;
 }

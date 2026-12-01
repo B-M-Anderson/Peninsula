@@ -437,6 +437,22 @@ You can download it as a PDF from my home page.`,
 /** What the site renders. Drafts stay in the file but off the pages. */
 export const publishedProjects: Project[] = projects.filter((p) => !p.draft);
 
+/** The home page's "Selected projects", by exact title, in the order shown. */
+export const FEATURED_TITLES = ["JewelBot", "Local-LLM Site Concierge", "Centrifuge Repair"];
+
+/**
+ * The published projects that FEATURED_TITLES names, in that order. A title
+ * that matches none (renamed or drafted) throws, so the build fails and says
+ * which one instead of the project quietly leaving the home page.
+ */
+export function featuredProjects(): Project[] {
+  return FEATURED_TITLES.map((title) => {
+    const found = publishedProjects.find((p) => p.title === title);
+    if (!found) throw new Error(`Featured project "${title}" is not a published project.`);
+    return found;
+  });
+}
+
 export type ProjectStatus = "terminated" | "complete" | "ongoing" | "wip" | "shelved";
 
 /**

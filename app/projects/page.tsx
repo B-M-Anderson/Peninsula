@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Thumb from "../components/Thumb";
 import Link from "next/link";
 import PageFrame from "../components/PageFrame";
-import MediaBadge from "../components/MediaBadge";
 import ProjectsGrid, { type GridRow } from "./ProjectsGrid";
-import { Badge, Card, Chip, Dotted, statusLabel } from "../components/ui";
+import { Dotted, statusLabel } from "../components/ui";
 import { projectCounts, projectSlug, publishedProjects, statusOf, summaryOf, type Project } from "../data/projects";
 import { openGraphFor } from "../lib/og";
 
@@ -32,7 +31,7 @@ function ledger(): string[] {
   return parts;
 }
 
-// Cards are rendered here, on the server: the client grid only filters and sorts them.
+// Entries are rendered here, on the server: the client grid only filters and sorts them.
 function gridRow(p: Project): GridRow {
   const status = statusOf(p);
   const id = projectSlug(p);
@@ -43,44 +42,28 @@ function gridRow(p: Project): GridRow {
     completion: p.completion ?? 0,
     group,
     card: (
-      <Link href={`/projects/${id}`} className="md-card-link">
-        <Card interactive className="proj-card">
-          <div className="proj-card-top">
-            <Thumb project={p} size={48} />
-            <div style={{ minWidth: 0 }}>
-              <h2 className="proj-card-title">{p.title}</h2>
-              <span className="md-label">{p.date}</span>
-            </div>
-          </div>
-          <p className="proj-card-sum">{summaryOf(p)}</p>
-          <ul aria-label="Key skills" className="proj-card-chips">
-            {(p.importantSkills?.length ? p.importantSkills : p.skills).slice(0, 4).map((s) => (
-              <li key={s}>
-                <Chip>{s}</Chip>
-              </li>
-            ))}
-          </ul>
-          <div className="proj-card-foot">
-            <Badge status={status}>{statusLabel[status]}</Badge>
-            <MediaBadge media={p.media} />
-            {p.completion !== undefined ? (
-              <span className="proj-meter" role="img" aria-label={`${p.completion}% complete`}>
-                <span><span style={{ width: `${Math.max(0, Math.min(100, p.completion))}%` }} /></span>
-                <span aria-hidden>{p.completion}%</span>
-              </span>
-            ) : null}
-          </div>
-        </Card>
+      <Link href={`/projects/${id}`} className="proj-entry">
+        <div className="proj-entry-top">
+          <Thumb project={p} size={28} />
+          <h2 className="proj-entry-title">{p.title}</h2>
+        </div>
+        <p className="md-label proj-entry-meta">
+          <Dotted items={[p.date, statusLabel[status], status !== "complete" && p.completion !== undefined ? `${p.completion}% done` : null]} />
+        </p>
+        <p className="proj-entry-sum">{summaryOf(p)}</p>
+        <p className="proj-entry-skills">
+          <Dotted items={(p.importantSkills?.length ? p.importantSkills : p.skills).slice(0, 4)} />
+        </p>
       </Link>
     ),
   };
 }
 
-/* /projects is an index: one card per project, filterable and sortable, each
+/* /projects is an index: one text entry per project, filterable and sortable, each
    leading to that project's own page (app/projects/[slug]/page.tsx). */
 export default function ProjectsPage() {
   return (
-    <PageFrame title="Projects" subtitle={<Dotted items={ledger()} />}>
+    <PageFrame title="Projects" subtitle={<Dotted items={ledger()} />} maxWidth={760}>
       <ProjectsGrid rows={publishedProjects.map(gridRow)} />
     </PageFrame>
   );

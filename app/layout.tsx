@@ -10,7 +10,7 @@ import { statusLabel } from "./components/ui";
 import { projectSlug, publishedProjects, statusOf, summaryOf } from "./data/projects";
 import type { CmdRow } from "./lib/commands";
 import { Analytics } from "@vercel/analytics/next";
-import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL, RESUME_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SUBSTACK_URL, X_HANDLE, X_URL, YOUTUBE_URL } from "./data/site";
+import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL, RESUME_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SUBSTACK_URL, /* X OFF: X_HANDLE, */ X_URL, YOUTUBE_URL } from "./data/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    creator: `@${X_HANDLE}`,
+    // X OFF
+    // creator: `@${X_HANDLE}`,
   },
   robots: { index: true, follow: true },
 };

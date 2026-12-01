@@ -8,8 +8,10 @@ import { Badge, Button, Dotted, TextLink, statusLabel } from "./components/ui";
 import { typeset } from "./lib/typeset";
 import { openGraphFor } from "./lib/og";
 import { projectCounts, publishedProjects, projectSlug, statusOf, summaryOf } from "./data/projects";
-import { postLabel } from "./data/posts";
-import { getPosts } from "./lib/posts";
+// YT/SUBSTACK OFF
+// import { postLabel } from "./data/posts";
+// YT/SUBSTACK OFF
+// import { getPosts } from "./lib/posts";
 import {
   BLURB,
   CURRENTLY,
@@ -34,11 +36,12 @@ export const metadata: Metadata = {
   openGraph: openGraphFor("/"),
 };
 
-function postDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-}
+// YT/SUBSTACK OFF
+// function postDate(iso: string): string {
+//   const [y, m, d] = iso.split("-").map(Number);
+//   if (!y || !m || !d) return iso;
+//   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+// }
 
 /**
  * The front page is a hub, not an article: who I am and what I'm looking for
@@ -46,7 +49,8 @@ function postDate(iso: string): string {
  * newest few things and leading to its own page.
  */
 export default async function HomePage() {
-  const posts = [...(await getPosts())].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  // YT/SUBSTACK OFF
+  // const posts = [...(await getPosts())].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   // Newest first, so the tile leads with whatever was worked on last.
   const newest = [...publishedProjects].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3);
   const counts = projectCounts();
@@ -110,7 +114,7 @@ export default async function HomePage() {
 
       {/* One tile per section of the site. */}
       <div className="hub">
-        <section className="hub-tile hub-wide" aria-labelledby="hub-projects">
+        <section className="hub-tile hub-wide hub-full" aria-labelledby="hub-projects">
           <div className="hub-head">
             <h2 id="hub-projects"><Link href="/projects">Projects</Link></h2>
             <span className="md-label"><Dotted items={[`${counts.total} projects`, `${counts.byStatus.complete} complete`, counts.latestLabel ? `updated ${counts.latestLabel}` : null]} /></span>
@@ -136,6 +140,7 @@ export default async function HomePage() {
           <TextLink href="/projects" arrow>{`All ${publishedProjects.length} projects`}</TextLink>
         </section>
 
+        {/* YT/SUBSTACK OFF: also drop "hub-full" from the Projects tile above when restoring.
         <section className="hub-tile" aria-labelledby="hub-posts">
           <div className="hub-head">
             <h2 id="hub-posts"><Link href="/posts">Posts</Link></h2>
@@ -159,6 +164,7 @@ export default async function HomePage() {
           )}
           <TextLink href="/posts" arrow>All posts</TextLink>
         </section>
+        */}
 
         <section className="hub-tile hub-half" aria-labelledby="hub-about">
           <div className="hub-head">

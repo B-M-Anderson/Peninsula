@@ -73,8 +73,9 @@ export default function ProjectsGrid({ rows }: { rows: GridRow[] }) {
   // section; each project and the activity feed now have a page of their own.
   useEffect(() => {
     if (!hash || hash.includes("=")) return;
-    if (hash === "activity") router.replace("/posts");
-    else if (rows.some((r) => r.id === hash)) router.replace(`/projects/${hash}`);
+    // YT/SUBSTACK OFF
+    // if (hash === "activity") router.replace("/posts");
+    if (rows.some((r) => r.id === hash)) router.replace(`/projects/${hash}`);
   }, [hash, rows, router]);
 
   const shown = useMemo(() => {

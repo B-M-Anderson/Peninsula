@@ -20,7 +20,9 @@ export const CURRENTLY = {
 export const BLURB =
   "I'm working to improve my skills, computational and otherwise, to become the best engineer and scientist I can in the pursuit of better global health.";
 
-export const SUBSTACK_URL: string | null = "https://bennettmanderson.substack.com";
+// YT/SUBSTACK OFF: to turn Substack back on, restore this line and delete the null one.
+// export const SUBSTACK_URL: string | null = "https://bennettmanderson.substack.com";
+export const SUBSTACK_URL: string | null = null;
 
 // Access code for the hidden /vault page (client-side easter egg, not real
 // security — anyone reading the bundle can find it, which is part of the fun).
@@ -47,7 +49,10 @@ export const CONCIERGE = {
 // Channels the "Recent posts" homepage section links out to. Set to null to
 // hide that platform's link; entries themselves live in app/data/posts.ts.
 export const YOUTUBE_CHANNEL_ID = "UCY7H6pvaCxxdUModczjw_ew";
-export const YOUTUBE_URL: string | null = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
+// YT/SUBSTACK OFF: to turn YouTube back on, restore this line and delete the null one.
+// Other pieces are tagged the same way; search the repo for "YT/SUBSTACK OFF".
+// export const YOUTUBE_URL: string | null = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
+export const YOUTUBE_URL: string | null = null;
 export const X_HANDLE = "Bennett4Now";
 export const X_URL: string | null = `https://x.com/${X_HANDLE}`;
 

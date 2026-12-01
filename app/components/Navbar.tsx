@@ -14,7 +14,8 @@ import { OPEN_PALETTE_EVENT } from "./CommandPalette";
 const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
-  { href: "/posts", label: "Posts" },
+  // YT/SUBSTACK OFF
+  // { href: "/posts", label: "Posts" },
   { href: "/about", label: "About" },
   { href: "/chess", label: "JewelBot" },
   { href: "/contact", label: "Contact" },

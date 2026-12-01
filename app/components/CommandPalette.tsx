@@ -97,7 +97,8 @@ export default function CommandPalette({ rows, links }: { rows: CmdRow[]; links:
       const a = res.action;
       if (!a) return;
       if (a.type === "open") go(`/projects/${a.id}`);
-      else if (a.type === "activity") go("/posts");
+      // YT/SUBSTACK OFF
+      // else if (a.type === "activity") go("/posts");
       else if (a.type === "filter") go(`/projects#show=${a.filter}`);
       else if (a.type === "sort") go(`/projects#sort=${a.sort}`);
       else if (a.type === "web") window.open(a.url, "_blank", "noopener,noreferrer");

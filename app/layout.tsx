@@ -62,12 +62,13 @@ const paletteRows: CmdRow[] = publishedProjects.map((p) => {
   if (p.completion !== undefined) vars.push({ name: "completion", value: String(p.completion) });
   if (p.aiUsage !== undefined) vars.push({ name: "estAiUsage", value: String(p.aiUsage) });
   vars.push({ name: "skills", value: `1×${p.skills.length} string` });
-  return { id, name: p.title, file: `${id}.mlx`, dateShort: shortDate(p.date), statusText: statusLabel[status], summary: summaryOf(p), skills: p.skills, vars, githubUrl: p.githubUrl, videoUrl: p.videoUrl };
+  return { id, name: p.title, file: `${id}.mlx`, dateShort: shortDate(p.date), statusText: statusLabel[status], summary: summaryOf(p), skills: p.skills, vars, githubUrl: p.githubUrl /* YT/SUBSTACK OFF: , videoUrl: p.videoUrl */ };
 });
 const paletteLinks: PaletteLink[] = [
   { label: "Home", href: "/", group: "Pages" },
   { label: "Projects", href: "/projects", group: "Pages", keywords: "work builds" },
-  { label: "Posts", href: "/posts", group: "Pages", keywords: "writing video activity youtube substack" },
+  // YT/SUBSTACK OFF
+  // { label: "Posts", href: "/posts", group: "Pages", keywords: "writing activity" },
   { label: "About", href: "/about", group: "Pages", keywords: "skills penrose now looking for" },
   { label: "Contact", href: "/contact", group: "Pages", keywords: "email phone" },
   { label: "Resume (PDF)", href: RESUME_PATH, group: "Links", keywords: "cv" },

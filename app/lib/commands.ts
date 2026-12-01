@@ -253,8 +253,11 @@ const USAGE: Record<string, string> = {
   lookfor: "lookfor WORD   Search project names and skills.   lookfor python",
   type: "type NAME      Print a project's one-line summary.",
   who: "who            List the Workspace variables (whos adds their values).",
-  web: "web github     Open the project's GitHub page.   web video   opens its YouTube video.\n               web youtube   web substack   web x   open a channel.",
-  activity: "activity       Open activity.mlx and list the newest posts and commits (also: news, whatsnew).",
+  // YT/SUBSTACK OFF
+  // web: "web github     Open the project's GitHub page.   web video   opens its YouTube video.\n               web youtube   web substack   web x   open a channel.",
+  web: "web github     Open the project's GitHub page.",
+  // YT/SUBSTACK OFF
+  // activity: "activity       Open activity.mlx and list the newest posts and commits (also: news, whatsnew).",
   git: "git log        The latest commit on each recently pushed repo.",
   show: "show FILTER    Filter the folder: all, complete, progress, other.",
   sort: "sort ORDER     Sort the folder: new, old, done (most complete).",
@@ -279,11 +282,14 @@ const ALIASES: Record<string, string> = {
   whos: "who",
   quit: "exit",
   ver: "version",
-  news: "activity",
-  whatsnew: "activity",
+  // YT/SUBSTACK OFF
+  // news: "activity",
+  // YT/SUBSTACK OFF
+  // whatsnew: "activity",
 };
 
-const HELP_ORDER = ["ls", "open", "lookfor", "type", "who", "web", "activity", "git", "show", "sort", "pwd", "clc", "date", "version", "exit"];
+// YT/SUBSTACK OFF: "activity" goes back between "web" and "git".
+const HELP_ORDER = ["ls", "open", "lookfor", "type", "who", "web", "git", "show", "sort", "pwd", "clc", "date", "version", "exit"];
 
 const COMMANDS: Record<string, (arg: string, ctx: CmdCtx, raw: string) => CmdResult> = {
   help(arg) {
@@ -340,11 +346,11 @@ const COMMANDS: Record<string, (arg: string, ctx: CmdCtx, raw: string) => CmdRes
   },
   web(arg, ctx) {
     const a = unquote(arg).toLowerCase();
-    if (!a) return fail("Not enough input arguments.", "Try:  web github   or   web video");
+    if (!a) return fail("Not enough input arguments.", "Try:  web github" /* YT/SUBSTACK OFF: was "Try:  web github   or   web video" */);
     const channel = ctx.channels.find((c) => c.key === a);
     if (channel) return { out: [`Opening ${channel.name}…`], action: { type: "web", url: channel.url } };
     const url = a === "github" ? ctx.selected.githubUrl : a === "video" ? ctx.selected.videoUrl : undefined;
-    if (a !== "github" && a !== "video") return fail(`web opens ${["github", "video", ...ctx.channels.map((c) => c.key)].map((k) => `'${k}'`).join(", ")}, not '${unquote(arg)}'.`);
+    if (a !== "github" && a !== "video") return fail(`web opens ${["github", /* YT/SUBSTACK OFF: "video", */ ...ctx.channels.map((c) => c.key)].map((k) => `'${k}'`).join(", ")}, not '${unquote(arg)}'.`);
     if (!url) return fail(`${ctx.selected.name} has no ${a} link.`);
     return { out: [`Opening ${a} for ${ctx.selected.name}…`], action: { type: "web", url } };
   },
@@ -358,16 +364,17 @@ const COMMANDS: Record<string, (arg: string, ctx: CmdCtx, raw: string) => CmdRes
     if (!SORT_KEYS.includes(a)) return fail("Try:  sort new   sort old   sort done");
     return { out: [`Sorted by: ${a}`], action: { type: "sort", sort: a } };
   },
-  activity(_arg, ctx) {
-    if (!ctx.feed.length) return fail("No recent activity could be read just now. Try again in a few minutes.");
-    const shown = ctx.feed.slice(0, 6);
-    const w = Math.max(...shown.map((f) => f.when.length));
-    const k = Math.max(...shown.map((f) => f.kind.length));
-    return {
-      out: ["Opening activity.mlx", ...shown.map((f) => `  ${f.when.padEnd(w)}  ${f.kind.padEnd(k)}  ${clip(f.title, 44)}`)],
-      action: { type: "activity" },
-    };
-  },
+  // YT/SUBSTACK OFF
+  // activity(_arg, ctx) {
+  //   if (!ctx.feed.length) return fail("No recent activity could be read just now. Try again in a few minutes.");
+  //   const shown = ctx.feed.slice(0, 6);
+  //   const w = Math.max(...shown.map((f) => f.when.length));
+  //   const k = Math.max(...shown.map((f) => f.kind.length));
+  //   return {
+  //     out: ["Opening activity.mlx", ...shown.map((f) => `  ${f.when.padEnd(w)}  ${f.kind.padEnd(k)}  ${clip(f.title, 44)}`)],
+  //     action: { type: "activity" },
+  //   };
+  // },
   git(arg, ctx) {
     const sub = unquote(arg).split(/\s+/)[0]?.toLowerCase();
     if (sub === "status") return ok("On branch main", "nothing to commit, working tree clean");

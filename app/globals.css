@@ -1352,6 +1352,10 @@ html.dark .ba-mark-dark {
 .hub-wide {
   grid-column: span 4;
 }
+/* Projects has the top row to itself while Posts is off. */
+.hub .hub-full {
+  grid-column: 1 / -1;
+}
 /* the bottom row has two tiles, so each takes half */
 .hub-half {
   grid-column: span 3;

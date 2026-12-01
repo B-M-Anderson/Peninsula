@@ -109,11 +109,11 @@ Modeled in Python with trimesh and manifold3d.`,
   },
 
   {
+    // YT/SUBSTACK OFF: the description opened "After a few YouTube videos, ..." and credited a
+    // tutorial before the thumbnail line: "This great video was a lot of help:"
+    // https://youtu.be/f-lBA9Kq3T4?si=uDx0hGnT-V_UUTgt
     title: "Centrifuge Repair",
-    description: `A dead centrifuge, fully disassembled on a folding table and assessed for issues. After a few YouTube videos, multimeter testing, capacitor replacements, soldering, and some blind luck, it's back to life! 
-
-This great video was a lot of help: 
-https://youtu.be/f-lBA9Kq3T4?si=uDx0hGnT-V_UUTgt
+    description: `A dead centrifuge, fully disassembled on a folding table and assessed for issues. After some research, multimeter testing, capacitor replacements, soldering, and some blind luck, it's back to life! 
 
 ~(Thumbnail illustration by DataBase Center for Life Science (DBCLS) — CC BY 4.0, creativecommons.org/licenses/by/4.0)`,
     date: "August 21, 2026",
@@ -308,6 +308,9 @@ Its most useful feature is **pairs**: two clips joined into one item, composited
   },
 
   {
+    // YT/SUBSTACK OFF: two bullets were removed from this description:
+    // - A **Recent posts** feed that pulls in my YouTube and Substack uploads by itself every 15 minutes.
+    // - An **activity.mlx** tab in the MATLAB view with my latest videos, posts and GitHub commits (the plain view has the same thing under the project list), plus editor tabs that open and close like the real program.
     title: "Bennett-Anderson.com",
     description: `**You're looking at this one!**
 
@@ -315,9 +318,7 @@ My personal website, built from scratch with **Next.js, TypeScript and Tailwind 
 
 It started in November 2025 as a project list and a resume. It's been redesigned twice since then, the second time into the brown and tan look it has now, and a lot got added along the way:
 - **askB.AI**, where a small language model on an old desktop in my house answered questions about me. It's retired now, and has its own entry in this list.
-- A **Recent posts** feed that pulls in my YouTube and Substack uploads by itself every 15 minutes.
 - Software-themed versions of three pages, each with a plain view that phones get by default. Projects is a MATLAB desktop with a working Command Window, askB.AI is a Jupyter notebook and Contact is a plasmid map.
-- An **activity.mlx** tab in the MATLAB view with my latest videos, posts and GitHub commits (the plain view has the same thing under the project list), plus editor tabs that open and close like the real program.
 - A darkroom photo gallery, and a hidden vault page if you know my cat's name.
 - A small local editor so I can add projects without hand-editing TypeScript.
 - A full pass on accessibility, page metadata and load speed.

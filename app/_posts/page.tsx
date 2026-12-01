@@ -9,7 +9,9 @@ import { getPosts } from "../lib/posts";
 import { openGraphFor } from "../lib/og";
 import { GITHUB_URL, SUBSTACK_URL, X_URL, YOUTUBE_URL } from "../data/site";
 
-const description = "Videos, essays, posts and recent commits, newest first, pulled in from YouTube, Substack, X and GitHub.";
+// YT/SUBSTACK OFF
+// const description = "Videos, essays, posts and recent commits, newest first, pulled in from YouTube, Substack, X and GitHub.";
+const description = "Posts and recent commits, newest first, from X and GitHub.";
 
 // Rebuilt every 15 minutes, like the homepage, so new uploads appear on their own.
 export const revalidate = 900;

@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 import PageFrame from "../../components/PageFrame";
 import MediaBadge from "../../components/MediaBadge";
 import RichText from "../../components/RichText";
-import YouTubeEmbed from "../../components/YouTubeEmbed";
+// YT/SUBSTACK OFF
+// import YouTubeEmbed from "../../components/YouTubeEmbed";
 import Thumb from "../../components/Thumb";
 import { Badge, Chip, ProgressBar, TextLink, statusLabel } from "../../components/ui";
 import { projectSlug, publishedProjects, relatedProjects, statusOf, summaryOf } from "../../data/projects";
-import { youTubeId } from "../../lib/youtube";
+// YT/SUBSTACK OFF
+// import { youTubeId } from "../../lib/youtube";
 import { openGraphFor } from "../../lib/og";
 
 // Every project page is known at build time; anything else is a 404.
@@ -47,7 +49,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const status = statusOf(p);
   const skills = [...p.skills].sort((a, b) => (p.importantSkills?.includes(b) ? 1 : 0) - (p.importantSkills?.includes(a) ? 1 : 0));
-  const videoId = p.videoUrl ? youTubeId(p.videoUrl) : null;
+  // YT/SUBSTACK OFF
+  // const videoId = p.videoUrl ? youTubeId(p.videoUrl) : null;
   const related = relatedProjects(p);
   const aspect = p.imageAspect ?? 1;
 
@@ -76,11 +79,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     >
       <div className="proj-page">
         <article className="proj-main">
+          {/* YT/SUBSTACK OFF
           {videoId ? (
             <div style={{ maxWidth: 640, width: "100%" }}>
               <YouTubeEmbed id={videoId} title={`${p.title} video`} />
             </div>
           ) : null}
+          */}
           {p.imageUrl ? (
             <div style={{ borderRadius: "var(--radius-lg)", overflow: "hidden", border: "1px solid var(--border-subtle)", maxWidth: 480, width: "100%", aspectRatio: String(aspect) }}>
               <Image src={p.imageUrl} alt={`${p.title} preview`} width={480} height={Math.round(480 / aspect)} sizes="(max-width: 640px) 100vw, 480px" style={{ width: "100%", height: "auto", display: "block" }} />
@@ -104,10 +109,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </ul>
           </div>
-          {p.githubUrl || p.videoUrl ? (
+          {/* YT/SUBSTACK OFF: the condition below was `p.githubUrl || p.videoUrl` */}
+          {p.githubUrl ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
               {p.githubUrl ? <TextLink href={p.githubUrl} arrow>View on GitHub</TextLink> : null}
+              {/* YT/SUBSTACK OFF
               {p.videoUrl ? <TextLink href={p.videoUrl} arrow>Watch on YouTube</TextLink> : null}
+              */}
             </div>
           ) : null}
           {related.length > 0 ? (

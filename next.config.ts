@@ -20,14 +20,20 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // Darkroom prints live in the project's Vercel Blob store.
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
+      // YT/SUBSTACK OFF
       // Video posters, so they get a srcset and AVIF like every other image.
-      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+      // { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
       // Substack post covers, from the RSS feed (see app/lib/posts.ts).
-      { protocol: "https", hostname: "substackcdn.com" },
-      { protocol: "https", hostname: "substack-post-media.s3.amazonaws.com" },
+      // { protocol: "https", hostname: "substackcdn.com" },
+      // { protocol: "https", hostname: "substack-post-media.s3.amazonaws.com" },
       // GitHub's social card for a repo, shown in the projects page's activity.mlx (app/lib/activity.ts).
       { protocol: "https", hostname: "opengraph.githubassets.com" },
     ],
+  },
+  // YT/SUBSTACK OFF: the Posts page is offline, so old links go home. Temporary (307)
+  // so browsers don't remember it after the page returns.
+  async redirects() {
+    return [{ source: "/posts", destination: "/", permanent: false }];
   },
   async headers() {
     return [

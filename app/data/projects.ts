@@ -65,6 +65,8 @@ The knight comes from Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
 
 You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
+To see how it searches, scores positions and spends its time, read how it works: https://www.bennett-anderson.com/chess/read
+
 **Built with** Julia, UCI, Cute Chess and Stockfish for testing, and lichess-bot.`,
     date: "November 25, 2026",
     skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Texel Tuning", "Machine Learning"],

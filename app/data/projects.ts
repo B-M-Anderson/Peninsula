@@ -33,9 +33,9 @@ export const projects: Project[] = [
   {
     title: "Knight Light",
     summary: "A 3D-printed chess knight lamp with a smart bulb inside.",
-    description: `A chess knight lamp. The shell is hollow white PLA with thin walls, so light comes through the plastic, and a Govee smart bulb sits inside the head. The shell clicks onto a separate base that holds the bulb socket, so the bulb can be swapped without cutting anything open.
+    description: `A lamp shaped like a chess knight. The shell is hollow white PLA with walls thin enough for light to come through, and there's a Govee smart bulb inside the head. It clicks onto a separate base that holds the bulb socket, so I can swap the bulb without cutting anything open.
 
-The knight comes from Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, hollowed it to about a 0.9 mm wall, and designed the base around the bulb and socket.`,
+The knight started as Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, hollowed it to a wall of about 0.9 mm, and designed the base around the bulb and socket.`,
     date: "November 23, 2026",
     skills: ["3D Printing", "CAD", "Python", "trimesh", "Slicing", "Lighting"],
     importantSkills: ["3D Printing", "CAD", "Python"],
@@ -55,17 +55,17 @@ The knight comes from Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
   {
     title: "JewelBot",
     summary: "A chess engine written in Julia, playing on Lichess as JewelBot, being taught to judge positions with a learned evaluation.",
-    description: `**JewelBot** is a chess engine written from scratch in **Julia**. It plays on bitboards and searches with negamax, alpha-beta pruning, MVV-LVA move ordering, quiescence search and iterative deepening, and it speaks UCI, so any chess GUI can play it.
+    description: `**JewelBot** is a chess engine I'm writing from scratch in **Julia**. It uses bitboards, and it searches with negamax and alpha-beta pruning, MVV-LVA move ordering, quiescence search and iterative deepening. It speaks UCI, so any chess GUI can play it.
 
-**How it is measured.** The engine plays matches against Stockfish limited to 1320 Elo using Cute Chess, with a fixed time control and a book of opening positions, so the same experiment can be repeated after every change. Its first version scored about even with that opponent.
+To measure it, I have it play matches against Stockfish limited to 1320 Elo in Cute Chess, with a fixed time control and a book of opening positions, so I can repeat the same experiment after every change. The first version scored about even with that opponent.
 
-**What it gets wrong.** Its evaluation only counts material, so it has no sense of where pieces belong. That is the next thing to fix: a piece-square-table evaluation trained on positions with Texel tuning, which later becomes the first layer of a small neural network.
+Right now its evaluation only counts material, so it has no sense of where pieces belong. That's what I'm fixing next, with a piece-square-table evaluation trained on positions using Texel tuning, which later becomes the first layer of a small neural network.
 
-**On Lichess** it plays as the bot account JewelBot: https://lichess.org/@/JewelBot
+It plays on Lichess as the bot account JewelBot: https://lichess.org/@/JewelBot
 
 You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
-**Built with** Julia, UCI, Cute Chess and Stockfish for testing, and lichess-bot.`,
+**Built with** Julia, UCI, lichess-bot, and Cute Chess and Stockfish for testing.`,
     date: "November 25, 2026",
     skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Texel Tuning", "Machine Learning"],
     importantSkills: ["Julia", "Search Algorithms", "Machine Learning"],
@@ -84,13 +84,13 @@ You can also play it right here on this site: https://www.bennett-anderson.com/c
   {
     title: "Half-Blade Bed Scraper",
     summary: "A one-piece, print-in-place bed scraper that holds half a single-edge razor blade at 10°.",
-    description: `A print bed scraper that holds half of a single-edge razor blade at a low 10° angle, so it slides under a print without digging into the plate.
+    description: `A print bed scraper that holds half of a single-edge razor blade at a low 10° angle, so it gets under a print without digging into the plate.
 
-It prints as one piece with no screws. The blade slides in from the side along a slot, and its folded spine sits in a channel against a solid wall, so pushing into a stuck print can't shove the blade back into the handle. A small printed spring tooth locks the blade in. A paperclip through the hole on the other side pushes it out to swap.
+It prints in one piece and needs no screws. The blade slides into a slot from the side, with its folded spine in a channel against a solid wall, so pushing into a stuck print can't shove the blade back into the handle. A small printed spring tooth locks it in, and when it's time to swap blades you push it out with a paperclip through the hole on the other side.
 
-The handle sits about 10 mm off the bed to keep your knuckles clear. It has a guard, a finger rest, grooves underneath, knurled sides, and a round knob at the end that doubles as a hang hole.
+The handle sits about 10 mm off the bed to keep your knuckles clear. It has a guard, a finger rest, grooves underneath, knurled sides, and a round knob on the end that doubles as a hang hole.
 
-Modeled in Python with trimesh and manifold3d.`,
+I modeled it in Python with trimesh and manifold3d.`,
     date: "November 16, 2026",
     skills: ["3D Printing", "Mechanical Design", "Print-in-Place", "Ergonomics", "Python", "trimesh", "manifold3d"],
     importantSkills: ["Mechanical Design", "3D Printing", "Print-in-Place"],
@@ -113,7 +113,8 @@ Modeled in Python with trimesh and manifold3d.`,
     // tutorial before the thumbnail line: "This great video was a lot of help:"
     // https://youtu.be/f-lBA9Kq3T4?si=uDx0hGnT-V_UUTgt
     title: "Centrifuge Repair",
-    description: `A dead centrifuge, fully disassembled on a folding table and assessed for issues. After some research, multimeter testing, capacitor replacements, soldering, and some blind luck, it's back to life! 
+    summary: "A dead lab centrifuge taken apart, diagnosed and brought back to life.",
+    description: `A dead centrifuge, fully disassembled on a folding table and checked over for problems. After some research, multimeter testing, capacitor replacements, soldering, and some blind luck, it's back to life!
 
 ~(Thumbnail illustration by DataBase Center for Life Science (DBCLS) — CC BY 4.0, creativecommons.org/licenses/by/4.0)`,
     date: "August 21, 2026",
@@ -134,15 +135,16 @@ Modeled in Python with trimesh and manifold3d.`,
 
   {
     title: "PiTV",
-    description: `An old Sony CRT television, a Raspberry Pi, and a phone-friendly web remote is all that's needed to stream anything you want to a classic (heavy) piece of machinery.
+    summary: "An old Sony CRT turned into a streaming TV with a Raspberry Pi and a web remote.",
+    description: `An old Sony CRT television, a Raspberry Pi, and a phone-friendly web remote are all that's needed to stream anything you want to a classic (heavy) piece of machinery.
 
-**The hardware.** The Pi outputs HDMI, which an active converter turns into composite video, feeding into the CRT's RCA inputs. Getting there meant opening the set up, splicing some cables, and soldering... then resoldering connections between all 3 elements while maintaining accessibility. 
+**The hardware.** The Pi outputs HDMI, which an active converter turns into composite video, feeding into the CRT's RCA inputs. Getting there meant opening the set up, splicing some cables, and soldering... then resoldering the connections between all 3 parts while keeping everything accessible.
 
-**The remote** is a web page served off the Pi and opened on any typical device. Making it easy to control without an app, remote, or anything, which although potentially leaves some security gaps, if someone wants to change the channel that badly I'll let it slide. It shows what's playing with a scrub bar and running time, transport controls, a loop toggle, a volume slider, and a library of everything on the Pi. Paste any video URL and it plays that instead.
+**The remote** is a web page served off the Pi that opens on any typical device, so it's easy to control without an app or a physical remote. That potentially leaves some security gaps, but if someone wants to change the channel that badly I'll let it slide. It shows what's playing with a scrub bar and running time, and has playback controls, a loop toggle, a volume slider, and a library of everything on the Pi. Paste any video URL and it plays that instead.
 
-When not in use, or when using late, there's a sleep timer that tells the Pi when to stop the stream. It's the single feature a CRT in a bedroom actually needs, and it's also something most smart TVs don't make easy. All moments of stoppage, whether pausing, restarting, or sleeping saves the current status so you can kick right back off where you left it when it's booted back up.
+If you're watching late, there's a sleep timer that tells the Pi when to stop the stream. It's the one feature a CRT in a bedroom actually needs, and a lot of smart TVs don't make it easy. Whether you pause, restart or it goes to sleep, it saves where you were, so you can pick right back up when it's booted again.
 
-Finished and in use playing Wii, watching The Matrix, and eventually for use in an art installation (it was technically a commissioned project).`,
+It's finished and in use playing Wii and watching The Matrix, and it'll eventually be part of an art installation (it was technically a commissioned project).`,
     date: "June 20, 2026",
     skills: ["Raspberry Pi Zero 2 W", "Linux", "Web Development", "Hardware", "Electronics", "Home Automation", "UI Design"],
     importantSkills: ["Raspberry Pi", "Hardware", "Web Development"],
@@ -162,27 +164,27 @@ Finished and in use playing Wii, watching The Matrix, and eventually for use in 
   {
     title: "Local-LLM Site Concierge",
     summary: "askB.AI: a small language model on a desktop in my house that answered visitors' questions about me. Retired.",
-    description: `**askB.AI** was a page on this site, answered by a small language model running on an old desktop in my house. No cloud inference, no API key, no data centre.
+    description: `**askB.AI** was a page on this site where a small language model running on an old desktop in my house answered questions about me, with no cloud inference and no API key.
 
-**It's finished and no longer in use.** I retired it in November 2026, and the same desktop now runs JewelBot, my chess engine, which has its own entry in this list. The picture is a real answer from the last time I switched it on. It's mostly right, but it says it ran independently of external servers, when questions actually passed through Vercel and Upstash.
+I retired it in November 2026, and that desktop now runs JewelBot, my chess engine, which has its own entry in this list. The picture is a real answer from the last time I switched it on. It's mostly right, but it says it ran independently of external servers, when questions actually passed through Vercel and Upstash.
 
-**The plumbing was the hard part, not the model.** My desktop sits behind NAT, and I wasn't willing to forward a port to run a toy. So the connection only ever ran outward: the Vercel route pushed a job onto an Upstash Redis queue, the desktop long-polled that queue over HTTPS, ran the question against a local Ollama model, and wrote the answer back under the job's id. Nothing ever reached in. The desktop also published a heartbeat with a short TTL — if it went stale the site knew the node was down and said so, in plain language, with links, instead of hanging.
+**The plumbing was the hard part.** My desktop sits behind NAT, and I wasn't willing to forward a port to run a toy, so the connection only ever ran outward. The Vercel route pushed a job onto an Upstash Redis queue, the desktop long-polled that queue over HTTPS, ran the question against a local Ollama model, and wrote the answer back under the job's id. The desktop also sent a heartbeat that expired quickly. If it went stale, the site knew the machine was down and said so in plain language, with links, instead of hanging.
 
-**Making a public-facing model behave** was most of the remaining work, and it was layered rather than clever:
-- A **regex pre-filter** refused instruction-extraction and override attempts before the model was ever called, so the cheapest attacks cost nothing to defend.
-- A **hardened system prompt** answered about me only from the profile sections it was given, in third person, and said it didn't know rather than fill a gap. Private topics, opinions I hadn't shared, and anything that would commit me to work got a fixed reply before the model was ever called.
-- **Deterministic rails** caught two specific failure modes a prompt alone wouldn't reliably prevent: impersonating me, and making commitments on my behalf — replying to an offer, agreeing to a date, accepting anything. Those were intercepted rather than negotiated with.
-- **Everything failed closed.** A model error, a relay error, a malformed job — all of them produced no answer, which showed up as the honest offline message. A wrong answer about a real person is worse than no answer.
+Most of the remaining work was getting a public-facing model to behave, which took a few layers:
+- A **regex pre-filter** refused attempts to pull out or override its instructions before the model was ever called, so the cheapest attacks cost nothing to defend.
+- A **strict system prompt** had it answer about me only from the profile sections it was given, in third person, and say it didn't know when it didn't. Private topics, opinions I hadn't shared, and anything that would commit me to work got a fixed reply before the model was called.
+- **Hard-coded checks** caught two things a prompt alone wouldn't reliably prevent, which were impersonating me and making commitments for me (replying to an offer, agreeing to a date, accepting anything). Those got intercepted.
+- **Everything failed closed.** A model error, a relay error or a malformed job all produced no answer, which showed up as the offline message. A wrong answer about a real person is worse than no answer.
 
-**How it answered in the end.** My profile lived in a private repository, split into short sections. A small router picked the one or two sections that fit each question, without using the model, and the model only saw those. Every answer was written fresh. Twice a month a scheduled job updated the profile from my projects, posts and resume, tested it, and rolled back if anything broke. For a more careful answer, an **Extended thinking** switch read more of the profile and wrote three drafts, keeping the one that stuck closest to it. That took a minute or two longer. (The model could also reason step by step, but on this CPU that ran past six minutes before it even started answering.)
+By the end, my profile lived in a private repository, split into short sections. A small router picked the one or two sections that fit each question without using the model, the model only saw those, and every answer was written fresh. Twice a month a scheduled job updated the profile from my projects, posts and resume, tested it, and rolled back if anything broke. For a more careful answer, an **Extended thinking** switch read more of the profile and wrote three drafts, keeping the one that stuck closest to it, which took a minute or two longer. The model could also reason step by step, but on this CPU that ran past six minutes before it even started answering.
 
-**What it got wrong.** It was a 4-billion-parameter model on a CPU, so it made mistakes. It could invent details, pick the wrong section and answer a slightly different question, mangle dates and numbers, misstate or overstate my views, and say something wasn't available when it was. The profile could be up to two weeks out of date, and when my desktop was off it didn't answer at all.
+It was a 4-billion-parameter model on a CPU, so it made mistakes. It could invent details, pick the wrong section and answer a slightly different question, mangle dates and numbers, misstate or overstate my views, and say something wasn't available when it was. The profile could be up to two weeks out of date, and when my desktop was off it didn't answer at all.
 
-**What the visitor saw.** The \`/ask\` page showed which model was loaded, the machine it was running on, your position in the queue, and whether the desktop was even awake. When the desktop was off, the page still showed the last numbers it had reported and said when that was, instead of an empty panel. There was a passphrase fast-lane that jumped the queue for people I'd given it to. It was deliberately un-magical: the point was that a small model on a normal computer in a house can do this, and you could watch it happen.
+The \`/ask\` page showed which model was loaded, the machine it was running on, your position in the queue, and whether the desktop was even awake. When the desktop was off, the page still showed the last numbers it had reported and when that was. People I'd given a passphrase to could jump the queue. I kept it plain on purpose, so you could watch a small model on a normal computer in a house do this.
 
-**Built with** Next.js API routes and Upstash Redis on the site side; a single-file Python poller, Ollama and systemd on the desktop side.
+**Built with** Next.js API routes and Upstash Redis on the site side, and a single-file Python poller, Ollama and systemd on the desktop side.
 
-Running a model hard on a machine like that was a lot to ask of it: it often shut down, and the automatic restarts didn't always work.`,
+Running a model hard on a machine like that was a lot to ask of it. It often shut down, and the automatic restarts didn't always work.`,
     githubUrl: "https://github.com/B-M-Anderson/peninsula",
     date: "September 23, 2026",
     skills: [
@@ -214,26 +216,27 @@ Running a model hard on a machine like that was a lot to ask of it: it often shu
 
   {
     title: "Lit Explorer",
-    description: `A local-first desktop app for reading into gene therapy and drug development, with an on-device AI assistant. Built for a reader who is technically strong but newer to biology — me.
+    summary: "A desktop app for reading gene therapy papers, with an AI assistant that runs on the laptop.",
+    description: `A desktop app for reading about gene therapy and drug development, with an AI assistant that runs on the same machine. I built it for a reader who's technically strong but newer to biology, meaning me.
 
-**The problem it solves.** Reading unfamiliar literature is a vocabulary problem before it is a comprehension problem. You hit a term, you leave the paper to look it up, you lose the thread, and twenty minutes later you are six tabs deep in something unrelated. Lit Explorer keeps everything in one window so the paper never leaves the screen.
+When I read unfamiliar papers, vocabulary is what stops me first. I hit a term, leave the paper to look it up, lose the thread, and twenty minutes later I'm six tabs deep in something unrelated. Lit Explorer keeps everything in one window so the paper stays on screen.
 
 **What's in it**
-- **New Releases** — a live feed from bioRxiv, medRxiv and Europe PMC filtered to my topics, so there's always something current to read.
-- **Explore** — filter a hand-curated corpus of 39 resources by tier and tag, or search all of Europe PMC live.
-- **Reader** — open-access full text where it exists, metadata where it doesn't, plus imported PDFs. Highlight any term and press \`Ctrl+L\` to have it explained, or \`Ctrl+H\` for its history — how the concept developed, not just what it means. Answers are grounded in the article you're actually reading.
-- **Library** — foldered bookmarks, a persistent glossary built from every term you've looked up (exportable as Markdown), and recently-read tracking.
-- **Curriculum** — an interactive gene-therapy roadmap whose milestones link straight into the corpus, so "learn this field" becomes an ordered path rather than a pile of papers.
-- **Related work** — references, citing articles and similar papers in the reader's side panel.
-- **Semantic recommendations** — local embeddings rank the corpus against what I've bookmarked and looked up, falling back to tag-matching when offline.
-- **System-wide lookup** — highlight text anywhere on the desktop and a global hotkey sends it to the app.
+- **New Releases** is a live feed from bioRxiv, medRxiv and Europe PMC filtered to my topics.
+- **Explore** lets me filter a hand-picked set of 39 resources by tier and tag, or search all of Europe PMC live.
+- **Reader** shows open-access full text where it exists and metadata where it doesn't, plus imported PDFs. I can highlight any term and press \`Ctrl+L\` to have it explained, or \`Ctrl+H\` for how the idea developed. Answers are grounded in the article I'm actually reading.
+- **Library** has bookmarks in folders, a glossary built from every term I've looked up (it exports as Markdown), and a recently read list.
+- **Curriculum** is an interactive gene therapy roadmap whose milestones link straight into those resources, so learning the field has an order to it.
+- **Related work** puts references, citing articles and similar papers in the reader's side panel.
+- **Recommendations** come from local embeddings that rank resources against what I've bookmarked and looked up, with tag matching as the fallback when offline.
+- **Lookup anywhere** means I can highlight text anywhere on the desktop and send it to the app with a hotkey.
 
-**Focus Reader**, the part I'm most pleased with, is a different way of reading entirely. The paper is shown one word at a time in a fixed position so your eyes never move — RSVP — narrated by a local voice, with the word display driven by the audio's own per-word timings, so the flashing word *is* the word being spoken. The figure panel swaps to whichever figure or table the current sentence just mentioned. A rolling few seconds of microphone is always being transcribed, so you can say "stop", "faster", "go back", "next figure" without touching anything; say the activation phrase and you can ask a question out loud, get an answer grounded in the sentence you were on, read aloud, and then reading resumes where it left off.
+The part I'm most pleased with is **Focus Reader**. It shows the paper one word at a time in a fixed spot so my eyes never move (RSVP), narrated by a local voice, and the words are timed off the audio itself, so the word on screen is the word being spoken. The figure panel switches to whatever figure or table the current sentence just mentioned. The last few seconds from the microphone are always being transcribed, so I can say "stop", "faster", "go back" or "next figure" without touching anything. If I say the activation phrase I can ask a question out loud, hear an answer based on the sentence I was on, and then the reading picks up where it left off.
 
-**Everything runs on the machine.** Ollama serves the chat model and the embedding model; piper and faster-whisper handle speech on the CPU. No API keys, no accounts, and nothing about what I read leaves the laptop — which matters more than it sounds when the reading list itself is the sensitive part.
+Everything runs on the laptop. Ollama serves the chat and embedding models, and piper and faster-whisper handle speech on the CPU. There are no API keys or accounts, and nothing about what I read leaves the machine, which matters more than it sounds when the reading list itself is the sensitive part.
 
-**Built with** Electron and React on electron-vite, with a main process split into modules for the model client, the live sources, PDF handling, recommendations, the voice pipeline and a plain JSON store — no database, because the data is small and a file I can read is worth more than a schema.
- 
+**Built with** Electron and React on electron-vite. The main process is split into modules for the model client, the live sources, PDF handling, recommendations, the voice pipeline and a plain JSON store. I skipped a database because the data is small and I'd rather have a file I can read.
+
 - demo video coming soon`,
     githubUrl: "https://github.com/B-M-Anderson/lit-explorer",
     date: "August 17, 2026",
@@ -263,23 +266,24 @@ Running a model hard on a machine like that was a lot to ask of it: it often shu
 
   {
     title: "Video Production Workflow",
-    description: `Two Linux desktop apps that take a video from "it's on my phone" to "it's in the recording". Built because the individual pieces all exist and none of them fit together. All I have to do is choose what clips I want moved, put them in order of when and how I want to talk about them, and begin presenting in OBS to be later trimmed down and edited in Kdenlive (I use EndeavorOS)
+    summary: "Two Linux apps that get video from my phone into an OBS recording.",
+    description: `Two Linux desktop apps that get a video from my phone into a recording. The individual pieces all existed and none of them fit together. Now all I have to do is pick which clips to move, put them in the order I want to talk about them, and start presenting in OBS, then trim and edit later in Kdenlive (I use EndeavorOS).
 
-**iPhone Import** browses the camera roll over USB and copies what I select into a project folder. That sounds trivial and isn't: on this machine ifuse silently returns corrupt data for large files. The same 183 MB clip read three times gave three different checksums, at identical file size, with damage starting on a 64 KiB boundary and no USB error logged anywhere. Roughly a third of 4 MB chunks come back wrong on any given read — which is where a long-standing "some of my imports are broken" problem turned out to come from.
+**iPhone Import** browses the camera roll over USB and copies what I select into a project folder. That sounds trivial, but on this machine ifuse silently returns corrupt data for large files. Reading the same 183 MB clip three times gave three different checksums at an identical file size, with damage starting on a 64 KiB boundary and no USB error logged anywhere. Roughly a third of 4 MB chunks come back wrong on any given read, which turned out to be why some of my imports had been broken for a long time.
 
-The fix is a verified copy: read each chunk, drop it from the page cache, read it again, and only accept it when two reads agree. Corruption is random per read, so agreement is strong evidence of correctness — and copies built this way are reproducible where plain copies never are. Every file is then decoded end to end before it counts as imported, and anything that fails is deleted and reported rather than left on disk looking fine.
+The fix is a verified copy. It reads each chunk, drops it from the page cache, reads it again, and only accepts it when two reads agree. The corruption is random on each read, so two matching reads are strong evidence the chunk is right, and copies made this way come out the same every time, which plain copies never did. Every file also gets decoded end to end before it counts as imported, and anything that fails is deleted and reported.
 
-**Video Deck Studio** is the other half. Order the clips by dragging; mark in and out points that apply instantly, because they're stored as marks rather than re-encoded, so trimming ruthlessly costs nothing; hide what you've skipped; and present the result into OBS.
+**Video Deck Studio** is the other half. I drag clips into order, mark in and out points that apply instantly (they're stored as marks, so trimming doesn't re-encode anything), hide what I've skipped, and present the result into OBS.
 
-Its most useful feature is **pairs**: two clips joined into one item, composited into a single frame — a screen recording of a demo beside the phone video of the same thing. Pairs open a two-track timeline where you drag one clip against the other to line them up and drag either end of either clip to trim it. Both sides are scaled to *fit* their half of a 1920×1080 frame and padded, so neither can ever crop the other, and the layout picks itself: two portrait clips sit side by side, two landscape ones stack.
+Its most useful feature is **pairs**, where two clips become one item in a single frame, like a screen recording of a demo beside the phone video of the same thing. A pair opens a two-track timeline where I drag one clip against the other to line them up, and drag either end of either clip to trim it. Both are scaled to fit their half of a 1920×1080 frame and padded, so neither one can crop the other. Two portrait clips sit side by side and two landscape ones stack.
 
-**The preview is a real render.** The obvious approach — one live filter graph in the player — was built first and then measured against an actual render, and the two disagreed: mpv drives its filter graph from its own playback position, so trims there don't mean what they mean to ffmpeg. Trims would have previewed as one thing and exported as another. Instead the editor renders a small 360p window around the playhead through the identical code path as the final export, and the two were then verified frame by frame. Presenting plays a full-resolution render, never the proxy.
+**The preview is a real render.** I first built it as one live filter graph in the player, then compared that against an actual render, and they disagreed. mpv drives its filter graph from its own playback position, so a trim there doesn't mean what it means to ffmpeg, and trims would have previewed one way and exported another. Now the editor renders a small 360p window around the playhead through the same code as the final export, and I checked the two against each other frame by frame. Presenting plays a full-resolution render.
 
-**Working with Wayland rather than against it.** Window embedding doesn't exist, and OBS binds its capture to a specific window — so the player is one long-lived window that OBS is pointed at once, and everything else is driven over its JSON IPC socket.
+Wayland doesn't allow window embedding, and OBS ties its capture to a specific window, so the player is one long-lived window that I point OBS at once. Everything else is controlled through its JSON IPC socket.
 
 **Built with** Python and PyQt6, driving mpv and ffmpeg, on top of libimobiledevice for the phone.
 
-~(Written to make my own videos; still growing as I hit new limitations.)`,
+~(Written to make my own videos, and still growing as I hit new limitations.)`,
     githubUrl: "https://github.com/B-M-Anderson/video-workflow",
     date: "August 29, 2026",
     skills: [
@@ -312,13 +316,15 @@ Its most useful feature is **pairs**: two clips joined into one item, composited
     // - A **Recent posts** feed that pulls in my YouTube and Substack uploads by itself every 15 minutes.
     // - An **activity.mlx** tab in the MATLAB view with my latest videos, posts and GitHub commits (the plain view has the same thing under the project list), plus editor tabs that open and close like the real program.
     title: "Bennett-Anderson.com",
+    summary: "This website, built with Next.js and TypeScript.",
     description: `**You're looking at this one!**
 
 My personal website, built from scratch with **Next.js, TypeScript and Tailwind CSS** and hosted on **Vercel** with a custom domain.
 
-It started in November 2025 as a project list and a resume. It's been redesigned twice since then, the second time into the brown and tan look it has now, and a lot got added along the way:
+It started in November 2025 as a project list and a resume. It's been redesigned a few times since then, most recently around a leaf that's generated fresh on every visit, and a lot got added along the way:
 - **askB.AI**, where a small language model on an old desktop in my house answered questions about me. It's retired now, and has its own entry in this list.
-- Software-themed versions of three pages, each with a plain view that phones get by default. Projects is a MATLAB desktop with a working Command Window, askB.AI is a Jupyter notebook and Contact is a plasmid map.
+- A command prompt for jumping around the site (Ctrl or Cmd + K).
+- A contact page drawn as a plasmid map.
 - A darkroom photo gallery, and a hidden vault page if you know my cat's name.
 - A small local editor so I can add projects without hand-editing TypeScript.
 - A full pass on accessibility, page metadata and load speed.
@@ -356,7 +362,8 @@ The more I work on this site, the more of it I can do on my own.`,
 
   {
     title: "MP3 Merger / Cross-Fader",
-    description: `A quick **Python** project for blending multiple MP3 files with **smooth crossfades**, **dynamic EQ tweaks**, and **audio visualization**. Made to give a **gift CD** some personal touch. Likely to be updated soon in the future!
+    summary: "A Python script that crossfades MP3s together, made for a gift CD.",
+    description: `A quick **Python** project for blending multiple MP3 files together with smooth crossfades, some EQ adjustments along the way, and audio visualization. I made it to give a gift CD a personal touch. Likely to be updated soon!
 
 ~(Section update & video demo coming soon)`,
     githubUrl: "https://github.com/B-M-Anderson/mp3-Playlist-Crossfader",
@@ -377,9 +384,10 @@ The more I work on this site, the more of it I can do on my own.`,
 
   {
     title: "Custom Cat-Tree for Penny",
-    description: `A **3D-modeled** (and soon hand made) cat tree designed specifically for Penny to enjoy next to my desk while I work.
+    summary: "A 3D-modeled cat tree for Penny to use next to my desk.",
+    description: `A **3D-modeled** (and soon handmade) cat tree designed specifically for Penny to enjoy next to my desk while I work.
 
-Features **multiple levels**, **scratching posts**, and a **cozy hideaway** along with a bed *just* above desk-level to keep her entertained and comfortable.
+It has multiple levels, scratching posts, a cozy hideaway, and a bed *just* above desk level to keep her entertained and comfortable.
 
 Customer feedback: TBD
 ~photos and build process coming soon!`,
@@ -401,12 +409,12 @@ Customer feedback: TBD
 
   {
     title: "Resume Refresh",
-    description: `Simple resume refresh using **LaTeX** to produce a **clean, modern design** that highlights my skills and experience effectively.
+    summary: "My resume rebuilt in LaTeX.",
+    description: `I rebuilt my resume in **LaTeX** for a clean, modern layout that shows my skills and experience well, and to show I can put a document together in LaTeX.
 
-Project intended to demonstrate proficiency in LaTeX document creation and design.
-Compiled in **XeLaTeX** using **AltaCV** document class, will be instated for all future applicable use-cases.
+It's compiled in **XeLaTeX** with the **AltaCV** document class, which I'll keep using from here on.
 
-Visible on my mainpage as a downloadable PDF.`,
+You can download it as a PDF from my home page.`,
     githubUrl: "https://github.com/B-M-Anderson/resume-latex",
     date: "November 28, 2025",
     skills: ["LaTeX", "Attention to Detail", "Technical Communication", "Document Design", "Information Structuring"],

@@ -13,7 +13,7 @@ export const HERO_FACTS = ["Senior, graduating May 2027", "Minor in pharmacology
 // The two lines a recruiter or collaborator wants first.
 export const CURRENTLY = {
   now: "Finishing senior year at Iowa State and looking for my first industry role, while building small projects and writing, after wrapping an undergraduate research role in E. coli genetics.",
-  lookingFor: "A full-time industry role from May 2027 in R&D, computational modeling and simulation, or pharmacology and gene editing. Graduate school later, after time in industry. Open to most of the US.",
+  lookingFor: "A full-time role in biotech or a related field after I graduate in May 2027. Open to different kinds of work, and location doesn't matter.",
 };
 
 // The homepage introduction.
@@ -54,7 +54,10 @@ export const YOUTUBE_CHANNEL_ID = "UCY7H6pvaCxxdUModczjw_ew";
 // export const YOUTUBE_URL: string | null = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
 export const YOUTUBE_URL: string | null = null;
 export const X_HANDLE = "Bennett4Now";
-export const X_URL: string | null = `https://x.com/${X_HANDLE}`;
+// X OFF: to turn X back on, restore this line and delete the null one.
+// Other pieces are tagged "X OFF".
+// export const X_URL: string | null = `https://x.com/${X_HANDLE}`;
+export const X_URL: string | null = null;
 
 export const GITHUB_USER = "B-M-Anderson";
 export const GITHUB_URL = `https://github.com/${GITHUB_USER}`;

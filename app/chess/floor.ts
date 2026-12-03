@@ -2,13 +2,16 @@
 
 import { useSyncExternalStore } from "react";
 import { json, type ChessFloorResponse } from "../lib/api-types";
-import { nodeGet } from "./node";
+import { nodeGet, usingRelay } from "./node";
 
 // The live picture of the desktop's boards, engines and queue. One poll is
 // shared by everything on screen, and it stops when nothing is showing it or
 // the tab is hidden.
 
 const EVERY_MS = 1500;
+/** Through the relay every look costs the site's host a request, so look less often. */
+const RELAY_EVERY_MS = 5000;
+let askedAt = 0;
 
 /** undefined until the first answer; null if the desktop can't be reached. */
 let value: ChessFloorResponse | null | undefined;
@@ -19,6 +22,8 @@ let misses = 0;
 
 async function poll() {
   if (asking || document.hidden) return;
+  if (usingRelay() && Date.now() - askedAt < RELAY_EVERY_MS) return;
+  askedAt = Date.now();
   asking = true;
   try {
     const r = await nodeGet("/floor", 6000);

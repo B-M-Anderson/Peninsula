@@ -12,6 +12,8 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
+const chessNode = (process.env.NEXT_PUBLIC_CHESS_NODE_URL || "https://optiplex.tailfa5611.ts.net/chess").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
@@ -34,6 +36,14 @@ const nextConfig: NextConfig = {
   // so browsers don't remember it after the page returns.
   async redirects() {
     return [{ source: "/posts", destination: "/", permanent: false }];
+  },
+  // The way round for browsers that can't reach the chess desktop directly
+  // (see app/chess/node.ts). Only the desktop's own routes are forwarded.
+  async rewrites() {
+    return [
+      { source: "/chess-relay/:route(status|floor|move|beat)", destination: `${chessNode}/:route` },
+      { source: "/chess-relay/queue/:op(join|poll|leave)", destination: `${chessNode}/queue/:op` },
+    ];
   },
   async headers() {
     return [

@@ -65,6 +65,8 @@ It plays on Lichess as the bot account JewelBot: https://lichess.org/@/JewelBot
 
 You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
+To see how it searches, scores positions and spends its time, read how it works: https://www.bennett-anderson.com/chess/read
+
 **Built with** Julia, UCI, lichess-bot, and Cute Chess and Stockfish for testing.`,
     date: "November 25, 2026",
     skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Texel Tuning", "Machine Learning"],

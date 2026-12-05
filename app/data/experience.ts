@@ -15,9 +15,9 @@ export const EXPERIENCE: Role[] = [
     org: "ISU Department of Chemical and Biological Engineering",
     when: "Jan 2025 – Aug 2026",
     points: [
-      "Designed experiments for identifying genetic knockdowns and validating selections.",
-      "Performed transformations, minipreps, PCR, gels, and other standard protocols.",
-      "Used MATLAB/Python for low-bp alignment of noisy genomic sequences.",
+      "Screened a genome-wide dCas9 (CRISPRi) knockdown library in E. coli Nissle 1917 and MG1655 under therapeutically relevant stressors.",
+      "Ran transformations, minipreps, PCR and gels; picked survivors and prepared amplicons for sequencing.",
+      "Used MATLAB/Python to pull gRNA (N20) sequences from noisy reads and map them to genes, keeping exact matches.",
     ],
   },
   {

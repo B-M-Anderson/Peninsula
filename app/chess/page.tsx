@@ -16,8 +16,10 @@ export const metadata: Metadata = {
 
 export default function ChessPage() {
   return (
-    <PageFrame title={<Title scores={false}>JewelBot</Title>} maxWidth={980} minHeight="60vh">
-      <PlayClient />
+    <PageFrame title={<Title compact>JewelBot</Title>} maxWidth={980} minHeight="60vh">
+      <div className="ch-play">
+        <PlayClient />
+      </div>
     </PageFrame>
   );
 }

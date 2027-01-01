@@ -5,17 +5,17 @@ import { Button, TextLink } from "../../components/ui";
 import type { ChessFloorResponse, ChessVersion } from "../../lib/api-types";
 import { eloOf } from "../elo";
 import { BoardStrip, ShowBoard } from "../Floor";
-import { Tally } from "../Record";
+import GemIcon from "../GemIcon";
 import { clockTime, closingSoon, waitText } from "../floor";
 import { NO_CLOCK, TIME_CONTROLS, freshGame, type Color, type Saved } from "../game";
 import { botsFrom } from "../gems";
-import { shortVersion, versionName } from "../version";
+import { shortVersion } from "../version";
 
 type Side = Color | "random";
-const SIDES: Array<[Side, string, string]> = [
-  ["white", "White", "wk"],
-  ["random", "Random", ""],
-  ["black", "Black", "bk"],
+const SIDES: Array<[Side, string]> = [
+  ["white", "White"],
+  ["random", "Random"],
+  ["black", "Black"],
 ];
 
 const colorFor = (side: Side): Color => (side === "random" ? (Math.random() < 0.5 ? "white" : "black") : side);
@@ -53,27 +53,37 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions, 
           start();
         }}
       >
-        <div className="ch-bot" aria-live="polite">
+        <div className="ch-bot" key={bot?.id ?? "none"}>
+          <GemIcon bot={bot?.id ?? "Original"} size={56} />
           <div>
             <strong className="ch-bot-name">{bot?.name ?? "JewelBot"}</strong>
             <p>{bot?.about ?? "Looking for the desktop…"}</p>
           </div>
-          {version && rating ? (
-            <div className="ch-bot-elo">
-              <strong>{rating.elo}</strong>
-              <small>est. Elo</small>
-            </div>
-          ) : null}
-          {version ? (
-            <div className="ch-bot-record">
-              <Tally record={version.record} label={`${versionName(version.version)}'s record against visitors`} />
-              <small>against visitors</small>
-            </div>
-          ) : null}
         </div>
 
-        <div className="ch-row">
-          <label className="ch-field">
+        {version ? (
+          <dl className="ch-stats">
+            <div>
+              <dt>Estimated Elo</dt>
+              <dd>{rating?.elo ?? "–"}</dd>
+            </div>
+            <div>
+              <dt>Won</dt>
+              <dd>{version.record.wins}</dd>
+            </div>
+            <div>
+              <dt>Lost</dt>
+              <dd>{version.record.losses}</dd>
+            </div>
+            <div>
+              <dt>Drawn</dt>
+              <dd>{version.record.draws}</dd>
+            </div>
+          </dl>
+        ) : null}
+
+        <div className="ch-list">
+          <label className="ch-item">
             <span>Bot</span>
             <select
               value={bot?.id ?? ""}
@@ -90,7 +100,7 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions, 
               ))}
             </select>
           </label>
-          <label className="ch-field">
+          <label className="ch-item">
             <span>Version</span>
             <select value={version?.version ?? ""} disabled={!version} onChange={(e) => setPicked(e.target.value)}>
               {bot?.versions.map((v, i) => (
@@ -101,47 +111,43 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions, 
               ))}
             </select>
           </label>
-        </div>
-
-        <label className="ch-field">
-          <span>Time</span>
-          <select value={control} onChange={(e) => setControl(e.target.value)}>
-            {["Bullet", "Blitz", "Rapid"].map((kind) => (
-              <optgroup key={kind} label={kind}>
-                {TIME_CONTROLS.filter((t) => t.kind === kind).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label} {t.kind.toLowerCase()}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-            <option value={NO_CLOCK}>No clock, take-backs allowed</option>
-          </select>
-        </label>
-
-        <fieldset className="ch-field">
-          <legend>Play as</legend>
-          <div className="ch-seg">
-            {SIDES.map(([value, label, piece]) => (
-              <label key={value}>
-                <input type="radio" name="side" value={value} checked={side === value} onChange={() => setSide(value)} />
-                <span>
-                  {piece ? <i className="ch-piece" data-piece={piece} aria-hidden="true" /> : null}
-                  {label}
-                </span>
-              </label>
-            ))}
+          <label className="ch-item">
+            <span>Time</span>
+            <select value={control} onChange={(e) => setControl(e.target.value)}>
+              {["Bullet", "Blitz", "Rapid"].map((kind) => (
+                <optgroup key={kind} label={kind}>
+                  {TIME_CONTROLS.filter((t) => t.kind === kind).map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label} {t.kind.toLowerCase()}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+              <option value={NO_CLOCK}>No clock</option>
+            </select>
+          </label>
+          <div className="ch-item" role="radiogroup" aria-label="Your side">
+            <span aria-hidden="true">Your side</span>
+            <div className="ch-seg">
+              {SIDES.map(([value, label]) => (
+                <label key={value} title={label}>
+                  <input type="radio" name="side" value={value} checked={side === value} onChange={() => setSide(value)} aria-label={label} />
+                  <i data-side={value} aria-hidden="true">
+                    {value === "random" ? null : <b className="ch-piece" data-piece={value === "white" ? "wk" : "bk"} />}
+                    {value === "random" ? "?" : null}
+                  </i>
+                </label>
+              ))}
+            </div>
           </div>
-        </fieldset>
-
-        <label className="ch-toggle">
-          <input type="checkbox" role="switch" disabled />
-          <i aria-hidden="true" />
-          <span>
-            Thinks during your turn
-            <small>Coming soon</small>
-          </span>
-        </label>
+          <label className="ch-item ch-toggle">
+            <span>
+              Thinks on your turn <small>Coming soon</small>
+            </span>
+            <input type="checkbox" role="switch" disabled />
+            <i aria-hidden="true" />
+          </label>
+        </div>
 
         {notice ? (
           <p className="ch-full" role="alert">

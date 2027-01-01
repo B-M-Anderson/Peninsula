@@ -9,7 +9,7 @@ import ThinkTool from "../ThinkTool";
 /** Everything behind the play screen: an article, with the live desktop and the tools set into it. */
 export default function Learn() {
   return (
-    <article className="ch-article ch-learn">
+    <article className="ch-article">
       <QueueNotice />
       <p className="ch-lede">
         JewelBot is a chess engine I&rsquo;m writing from scratch in Julia, and it runs on an old desktop in my house. You can play it here or watch other people&rsquo;s games against it. I&rsquo;m still working on it, so check back to see whether it&rsquo;s gotten any better.

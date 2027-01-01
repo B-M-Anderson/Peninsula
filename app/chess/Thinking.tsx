@@ -81,7 +81,7 @@ function Report({ reply, verdict, gem }: { reply: ChessReply | null; verdict: st
       ) : null}
       {depths.length ? (
         <table className="ch-depths">
-          <caption>Time spent on each depth</caption>
+          <caption className="md-label">Time spent on each depth</caption>
           <tbody>
             {depths.map((d, i) => {
               const step = d.ms - (depths[i - 1]?.ms ?? 0);

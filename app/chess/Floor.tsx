@@ -160,23 +160,15 @@ export function Meter({ floor }: { floor: ChessFloorResponse }) {
   );
 }
 
-/** Under the setup: the games other visitors are playing right now, big enough to follow. */
-export function LiveGames({ floor }: { floor: ChessFloorResponse | null | undefined }) {
-  if (!floor || floor.closed || !floor.boards.length) return null;
+/** One line of how busy it is, for beside a game. */
+export function BusyLine() {
+  const floor = useFloor();
+  if (!floor || floor.closed) return null;
   return (
-    <section className="ch-live ch-floor" aria-labelledby="ch-live-title">
-      <h2 id="ch-live-title">Being played now</h2>
-      <ul>
-        {floor.boards.map((board) => (
-          <li key={board.slot}>
-            <MiniBoard key={board.serial} board={board} />
-            <span>
-              {timeName(board.tc)}, {board.plies ? `move ${Math.floor(board.plies / 2) + 1}` : "just started"}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <p className="ch-busyline">
+      <Meter floor={floor} />
+      <span>{headline(floor)}</span>
+    </p>
   );
 }
 

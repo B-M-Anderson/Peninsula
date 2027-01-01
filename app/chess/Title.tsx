@@ -1,7 +1,7 @@
 import LichessScore from "./LichessScore";
 import Record from "./Record";
 
-/** The reading pages' heading: JewelBot's logo, in whichever version suits the ground, and its scores. */
+/** The page heading with JewelBot's logo, in whichever version suits the ground. */
 export default function Title({ children }: { children: string }) {
   return (
     <span className="ch-title">

@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
-import { Check, Copy, FlipVertical2, Undo2, Volume2, VolumeX } from "lucide-react";
+import { Copy, FlipVertical2, Flag, Plus, RotateCcw, Undo2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "../components/ui";
 import { json, type ChessGame, type ChessMoveResponse, type ChessReply, type ChessStatusResponse } from "../lib/api-types";
 import Annotations, { markColor, toggleMark, type BoardMark } from "./Annotations";
 import { usePieceMotion } from "./usePieceMotion";
 import Thinking from "./Thinking";
-import GemIcon from "./GemIcon";
-import { findVersion, gemOf, versionName } from "./version";
+import { findVersion, versionName } from "./version";
 import { noteTally } from "./status";
 import { nodePost } from "./node";
+import { BusyLine } from "./Floor";
 import { Tally } from "./Record";
-import { SOUND_KEY, clockText, engineOptions, freshGame, isOver, outcomeText, read, storeSaved, write, type Clocks, type Color, type Saved } from "./game";
+import { SOUND_KEY, clockText, freshGame, isOver, outcomeText, read, storeSaved, write, type Clocks, type Color, type Saved } from "./game";
 import { applyMove, material, parseFen, premoveTargets, sqIndex, sqName, type Squares } from "./board";
 import "./chess.css";
 
@@ -52,10 +53,10 @@ function knock(capture: boolean) {
 }
 
 function engineNote(status: ChessStatusResponse | null): string {
-  if (!status) return "";
+  if (!status) return "Checking on the desktop…";
   if (!status.online) return "The desktop that runs JewelBot is off right now, so the board can't take moves.";
   if (!status.build?.playable) return "The current build can't choose moves yet, so random legal moves stand in.";
-  return "";
+  return `The desktop's current build is ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
 }
 
 function Taken({ types, color, ahead }: { types: string[]; color: "w" | "b"; ahead: number }) {
@@ -107,9 +108,9 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
   const [sound, setSound] = useState(soundOn);
   const [copied, setCopied] = useState(false);
   /** Which side panels are open; remembered in this browser. */
-  const [folds, setFolds] = useState(() => ({ thinking: read(FOLD_KEY + "thinking") === "1" }));
-  /** Waiting on an answer to "Resign?". */
-  const [asking, setAsking] = useState(false);
+  const [folds, setFolds] = useState(() => ({ thinking: read(FOLD_KEY + "thinking") !== "0", moves: read(FOLD_KEY + "moves") !== "0" }));
+  /** Waiting on "Resign this game?": from the Resign button, or on the way to a new game. */
+  const [asking, setAsking] = useState<"resign" | "new" | null>(null);
   const [focusSq, setFocusSq] = useState<number>(sqIndex(saved.player === "white" ? "e2" : "e7"));
 
   const gameId = useRef(0);
@@ -219,7 +220,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
   }
 
   async function ask(moves: string[], reply: boolean, end?: "resign" | "player-timeout" | "jewel-timeout"): Promise<ChessMoveResponse> {
-    const body = { moves, reply, clock: reply ? clockFor() : undefined, game: saved.id, tc: tc?.id ?? "none", end, version: saved.version ?? undefined, ...engineOptions(saved) };
+    const body = { moves, reply, clock: reply ? clockFor() : undefined, game: saved.id, tc: tc?.id ?? "none", end, version: saved.version ?? undefined };
     const data = await json<ChessMoveResponse>(await nodePost("/move", body, { keepalive: Boolean(end) }));
     if (data.ok) noteTally(data.tally);
     return data;
@@ -515,8 +516,11 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
   const inProgress = !over && (game.moves.length >= (player === "white" ? 1 : 2) || pending !== null);
 
   function confirmResign() {
-    setAsking(false);
-    if (inProgress) resign();
+    const then = asking;
+    setAsking(null);
+    if (!inProgress) return;
+    resign();
+    if (then === "new") onNewGame();
   }
 
   async function copyMoves() {
@@ -534,7 +538,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
     }
   }
 
-  function fold(name: "thinking") {
+  function fold(name: "thinking" | "moves") {
     write(FOLD_KEY + name, folds[name] ? "0" : "1");
     setFolds({ ...folds, [name]: !folds[name] });
   }
@@ -559,15 +563,14 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
     }
   }
 
-  const botName = gemOf(opponent?.version ?? saved.version) ?? versionName(opponent?.version ?? saved.version);
   let statusLine: string;
   if (error) statusLine = error;
   else if (over) statusLine = outcomeText({ ...saved, game, resigned, flagged });
   else if (premoves.length) statusLine = `${premoves.length === 1 ? "Premove" : `${premoves.length} premoves`} queued. Click an empty square or press Esc to cancel.`;
-  else if (busy) statusLine = `${botName} is thinking`;
+  else if (busy) statusLine = "JewelBot is thinking. You can premove";
   else if (tc && !game.moves.length) statusLine = "Your move. Your clock starts after it.";
   else if (game.turn === player) statusLine = game.check ? "Your move. You're in check." : "Your move.";
-  else statusLine = `Waiting for ${botName}.`;
+  else statusLine = "Waiting for JewelBot.";
 
   const pairs: Array<[number, string, string | undefined]> = [];
   for (let i = 0; i < game.san.length; i += 2) pairs.push([i / 2 + 1, game.san[i], game.san[i + 1]]);
@@ -578,15 +581,22 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
     const theirs = c === "w" ? "b" : "w";
     return (
       <div className="ch-player" data-turn={!over && (busy ? !isYou : isYou)}>
-        <span className="ch-avatar" aria-hidden="true">
-          {isYou ? <span className="ch-piece" data-piece={`${c}k`} /> : <GemIcon bot={gemOf(opponent?.version ?? saved.version) ?? "Original"} size={36} />}
-        </span>
+        {isYou ? (
+          <span className="ch-avatar" aria-hidden="true">You</span>
+        ) : (
+          <span className="ch-avatar" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="thumb-light" src="/thumbnails/jewel.png" alt="" width={36} height={36} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="thumb-dark" src="/thumbnails/jewel-dark.png" alt="" width={36} height={36} />
+          </span>
+        )}
         <span className="ch-who">
-          <strong>{isYou ? "You" : versionName(opponent?.version ?? saved.version)}</strong>
+          <strong>{isYou ? "You" : "JewelBot"}</strong>
           <Taken types={lost[theirs]} color={theirs} ahead={c === "w" ? balance : -balance} />
         </span>
         {tc ? (
-          <span className="ch-clock" data-running={running === color} data-low={clocks[color] < 20_000} role="timer" aria-label={`${isYou ? "Your" : `${botName}'s`} clock`}>
+          <span className="ch-clock" data-running={running === color} data-low={clocks[color] < 20_000} role="timer" aria-label={`${isYou ? "Your" : "JewelBot's"} clock`}>
             {clockText(clocks[color])}
           </span>
         ) : null}
@@ -660,61 +670,10 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
             )
           : null}
         {strip(bottom)}
-        {asking && !over ? (
-          <div className="ch-confirm" role="alertdialog" aria-labelledby="ch-confirm-title" aria-describedby="ch-confirm-text" onKeyDown={(e) => e.key === "Escape" && setAsking(false)}>
-            <p>
-              <strong id="ch-confirm-title">Resign this game?</strong>
-              <span id="ch-confirm-text">{botName} gets the win.{tc ? " Your clock is still running." : ""}</span>
-            </p>
-            <Button onClick={confirmResign} className="ch-danger">
-              Resign
-            </Button>
-            {/* Focus lands on the safe answer, so a stray Enter can't resign. */}
-            <span ref={keepRef}>
-              <Button onClick={() => setAsking(false)}>Keep playing</Button>
-            </span>
-          </div>
-        ) : (
-          <div className="ch-tools" role="toolbar" aria-label="Game controls">
-            <span className="ch-ends">
-              {over ? (
-                <>
-                  <Button variant="primary" onClick={() => onRematch(freshGame(theirName, tc, saved.version ?? null, saved))}>
-                    Rematch
-                  </Button>
-                  <Button onClick={onNewGame}>New game</Button>
-                </>
-              ) : inProgress ? (
-                <Button onClick={() => setAsking(true)}>Resign</Button>
-              ) : (
-                <Button onClick={onNewGame}>New game</Button>
-              )}
-            </span>
-            {tc ? null : (
-              <button type="button" aria-label="Take back your last move" title="Take back" onClick={() => void takeBack()} disabled={!canTakeBack}>
-                <Undo2 size={22} aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              aria-label="Flip the board"
-              title="Flip the board"
-              aria-pressed={flipped}
-              onClick={() => {
-                setFlipped(!flipped);
-                persist({ flipped: !flipped });
-              }}
-            >
-              <FlipVertical2 size={22} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Sound" title={sound ? "Sound is on" : "Sound is off"} aria-pressed={sound} onClick={toggleSound}>
-              {sound ? <Volume2 size={22} aria-hidden="true" /> : <VolumeX size={22} aria-hidden="true" />}
-            </button>
-            <button type="button" aria-label={copied ? "Moves copied" : "Copy the moves"} title={copied ? "Copied" : "Copy the moves"} onClick={() => void copyMoves()} disabled={!game.moves.length}>
-              {copied ? <Check size={22} aria-hidden="true" /> : <Copy size={22} aria-hidden="true" />}
-            </button>
-          </div>
-        )}
+        <p className="ch-underboard">
+          <Link href="/chess/read">Read how JewelBot works &rarr;</Link>
+        </p>
+        <BusyLine />
       </div>
 
       <div className="ch-side">
@@ -731,13 +690,34 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
 
         {over && opponent ? (
           <p className="ch-result-record">
-            {versionName(opponent.version)} against visitors: <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record against visitors`} />
+            <span className="md-label">{versionName(opponent.version)}&rsquo;s record</span>
+            <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
           </p>
+        ) : null}
+
+        {asking && !over ? (
+          <div className="ch-confirm" role="alertdialog" aria-labelledby="ch-confirm-title" aria-describedby="ch-confirm-text" onKeyDown={(e) => e.key === "Escape" && setAsking(null)}>
+            <strong id="ch-confirm-title">Resign this game?</strong>
+            <p id="ch-confirm-text" className="ch-note">
+              It counts as a win for JewelBot.{tc ? " Your clock keeps running while you decide." : ""}
+            </p>
+            <div className="ch-actions">
+              <Button variant="primary" size="sm" onClick={confirmResign}>
+                Yes, resign
+              </Button>
+              {/* Focus lands on the safe answer, so a stray Enter can't resign. */}
+              <span ref={keepRef}>
+                <Button size="sm" onClick={() => setAsking(null)}>
+                  Keep playing
+                </Button>
+              </span>
+            </div>
+          </div>
         ) : null}
 
         {promo ? (
           <div className="ch-promo" role="group" aria-label="Promote to">
-            <span>Promote to</span>
+            <span className="md-label">Promote to</span>
             {["q", "r", "b", "n"].map((t) => (
               <button key={t} type="button" aria-label={NAME[t]} onClick={() => play(`${promo.from}${promo.to}${t}`)}>
                 <span className="ch-piece" data-piece={myColor + t} aria-hidden="true" />
@@ -753,10 +733,62 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
             </Button>
           </div>
         ) : null}
-        <Thinking reply={lastReply} gem={Boolean(gemOf(opponent?.version ?? saved.version))} open={folds.thinking} onToggle={() => fold("thinking")} />
+        <p className="ch-note">
+          <strong>{tc ? `${tc.label} ${tc.kind.toLowerCase()}` : "No clock"}</strong>, you play {player} against {versionName(opponent?.version ?? saved.version)}.
+          {opponent && !opponent.current && !over ? (
+            <span className="ch-opponent">
+              This earlier version&rsquo;s record: <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
+            </span>
+          ) : null}
+        </p>
+        <div className="ch-actions">
+          {over ? (
+            <Button variant="primary" size="sm" onClick={() => onRematch(freshGame(theirName, tc, saved.version ?? null))} iconLeft={<RotateCcw size={14} aria-hidden="true" />}>
+              Rematch, sides swapped
+            </Button>
+          ) : null}
+          <Button variant={over ? "secondary" : "primary"} size="sm" onClick={() => (inProgress ? setAsking("new") : onNewGame())} iconLeft={<Plus size={14} aria-hidden="true" />}>
+            New game
+          </Button>
+        </div>
+
+        <div className="ch-actions">
+          {tc ? null : (
+            <Button size="sm" onClick={() => void takeBack()} disabled={!canTakeBack} iconLeft={<Undo2 size={14} aria-hidden="true" />}>
+              Take back
+            </Button>
+          )}
+          <Button
+            size="sm"
+            onClick={() => {
+              setFlipped(!flipped);
+              persist({ flipped: !flipped });
+            }}
+            pressed={flipped}
+            iconLeft={<FlipVertical2 size={14} aria-hidden="true" />}
+          >
+            Flip
+          </Button>
+          <Button size="sm" onClick={toggleSound} pressed={sound} iconLeft={sound ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}>
+            Sound
+          </Button>
+          <Button size="sm" onClick={() => setAsking("resign")} disabled={!inProgress} iconLeft={<Flag size={14} aria-hidden="true" />}>
+            Resign
+          </Button>
+          <Button size="sm" onClick={() => void copyMoves()} disabled={!game.moves.length} iconLeft={<Copy size={14} aria-hidden="true" />}>
+            {copied ? "Copied" : "Copy PGN"}
+          </Button>
+        </div>
+
+        <Thinking reply={lastReply} open={folds.thinking} onToggle={() => fold("thinking")} />
 
         {pairs.length ? (
-          <ol className="ch-moves" aria-label="Moves" ref={(el) => el?.scrollTo(0, el.scrollHeight)}>
+          <button type="button" className="ch-fold ch-fold-bar" aria-expanded={folds.moves} aria-controls="ch-move-list" onClick={() => fold("moves")}>
+            <span className="md-label">Moves ({pairs.length})</span>
+          </button>
+        ) : null}
+        {pairs.length && folds.moves ? (
+          <ol id="ch-move-list" className="ch-moves" aria-label="Moves" ref={(el) => el?.scrollTo(0, el.scrollHeight)}>
             {pairs.map(([n, w, b]) => (
               <li key={n}>
                 <span className="ch-no">{n}.</span>
@@ -767,7 +799,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           </ol>
         ) : null}
 
-        {engineNote(status) ? <p className="ch-note">{engineNote(status)}</p> : null}
+        <p className="ch-note">{engineNote(status)}</p>
       </div>
     </div>
   );

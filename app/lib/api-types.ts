@@ -115,15 +115,7 @@ export type ChessMoveResponse =
 export type ChessRecord = { wins: number; losses: number; draws: number; recent: Array<"W" | "L" | "D">; since: string | null };
 
 /** A version that can be played. Each keeps its own record. */
-export type ChessVersion = {
-  version: string;
-  current: boolean;
-  commit: string | null;
-  committedAt: string | null;
-  record: ChessRecord;
-  /** It can think while the visitor does (`ponder: true` in a move). Missing: not yet. */
-  ponder?: boolean;
-};
+export type ChessVersion = { version: string; current: boolean; commit: string | null; committedAt: string | null; record: ChessRecord };
 
 export type ChessStatusResponse = {
   online: boolean;

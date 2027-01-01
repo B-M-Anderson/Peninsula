@@ -1,7 +1,6 @@
 // A game as it's kept in this browser, plus time controls and the clock.
 import type { ChessGame, ChessReply } from "../lib/api-types";
 import { material, parseFen } from "./board";
-import { versionName } from "./version";
 
 export type Color = "white" | "black";
 export type TimeControl = { id: string; label: string; kind: string; baseMs: number; incMs: number };
@@ -39,8 +38,6 @@ export type Saved = {
   game: ChessGame;
   /** Which JewelBot this game is against; null means whatever is current. */
   version?: string | null;
-  /** Options chosen for this game; missing in games saved before there were any. */
-  ponder?: boolean;
   player: Color;
   tc: TimeControl | null;
   clocks: Clocks;
@@ -54,23 +51,18 @@ export type Saved = {
   reply: ChessReply | null;
 };
 
-/** How the bot may use the desktop in this game. Only what's switched on is kept or sent. */
-export type EngineOptions = Pick<Saved, "ponder">;
-export const engineOptions = ({ ponder }: EngineOptions): EngineOptions => (ponder ? { ponder } : {});
-
 function newId(): string {
   // randomUUID needs a secure page; this works everywhere.
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export function freshGame(player: Color, control: TimeControl | null, version: string | null = null, options: EngineOptions = {}): Saved {
+export function freshGame(player: Color, control: TimeControl | null, version: string | null = null): Saved {
   const base = control?.baseMs ?? 0;
   return {
     v: 2,
     id: newId(),
     game: START_GAME,
     version,
-    ...engineOptions(options),
     player,
     tc: control,
     clocks: { white: base, black: base },
@@ -131,15 +123,14 @@ export function opponentHasOnlyKing(fen: string, flagged: Color): boolean {
 }
 
 export function outcomeText(s: Saved): string {
-  const bot = versionName(s.version);
-  if (s.resigned) return `You resigned. ${bot} wins.`;
+  if (s.resigned) return "You resigned. JewelBot wins.";
   if (s.flagged) {
     if (opponentHasOnlyKing(s.game.fen, s.flagged)) return "Time ran out, but a lone king can't win. Draw.";
-    return s.flagged === s.player ? `Your time ran out. ${bot} wins.` : `${bot} ran out of time. You win.`;
+    return s.flagged === s.player ? "Your time ran out. JewelBot wins." : "JewelBot's time ran out. You win.";
   }
   const o = s.game.outcome;
   if (!o.over) return "";
-  if (o.reason === "checkmate") return o.winner === s.player ? `Checkmate. You beat ${bot}.` : `Checkmate. ${bot} wins.`;
+  if (o.reason === "checkmate") return o.winner === s.player ? "Checkmate. You beat JewelBot." : "Checkmate. JewelBot wins.";
   const why: Record<string, string> = {
     stalemate: "stalemate",
     insufficient_material: "insufficient material",

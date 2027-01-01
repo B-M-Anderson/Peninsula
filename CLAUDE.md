@@ -24,7 +24,7 @@ Personal portfolio site (Next.js 16 + TypeScript + Tailwind v4), deployed on Ver
 - **Dev-server quirk**: if styling looks stale after big CSS changes, restart the dev server — Turbopack has served stale CSS from cache before.
 - **JSX gotcha**: a literal `//` at the start of JSX text is parsed as a comment. Wrap such text in a string expression: `{"// text"}`.
 - **Layout padding — do NOT add global padding or a `<main>` to `app/layout.tsx`.** The root layout renders `{children}` bare; every page owns its single `<main id="main">`.
-- **JewelBot** (`app/chess/`): the browser talks straight to the desktop at home over Tailscale Funnel (`app/chess/node.ts`); no server routes or env vars. The desktop side lives outside this repo. The play screen only offers bots and versions that `/status` lists, and everything about them is keyed by version string. A version's optional `ponder` / `multicore` flags switch on "Think on my turn" and "Use all 4 cores", sent as `ponder: true` / `cores: 4` with `/move` and kept in the saved game. The gems are computed in `app/chess/gemCuts.ts`.
+- **JewelBot** (`app/chess/`): the browser talks straight to the desktop at home over Tailscale Funnel (`app/chess/node.ts`); no server routes or env vars. The desktop side lives outside this repo.
 - **askB.AI status** (retired; `/api/concierge/status`): every live heartbeat is also saved to `concierge:lastseen` with no expiry, and returned as `lastSeen` while the desktop is off.
 - **YouTube** embeds go through `YouTubeEmbed` (click-to-play poster) — never a bare `<iframe>`.
 
@@ -36,7 +36,7 @@ The X account is off too, tagged `X OFF` (links, share-card creator, structured 
 
 ## Pages & routes (current)
 
-- `/` home hub, `/projects` (+ `/projects/<slug>`), `/posts`, `/about`, `/chess` (labelled **JewelBot**, the play screen; `/chess/learn` explains it, `/chess/read` is the long article; `/chess/play` redirects here), `/contact` — in the navbar.
+- `/` home hub, `/projects` (+ `/projects/<slug>`), `/posts`, `/about`, `/chess` (labelled **JewelBot**; `/chess/play`, `/chess/read`), `/contact` — in the navbar.
 - `/ask` — askB.AI, **retired November 2026**: a static notice with a screenshot (noindex; not in the nav, search or sitemap). Linked from its project page. The `/api/concierge/*` routes are still there but no page calls them.
 - `/vault` — hidden easter-egg page (noindex, not in nav/sitemap).
 - `/darkroom` — photo gallery + gated upload (noindex, not in nav/sitemap; linked from Penrose on /about).

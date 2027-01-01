@@ -39,6 +39,8 @@ export type Saved = {
   game: ChessGame;
   /** Which JewelBot this game is against; null means whatever is current. */
   version?: string | null;
+  /** Options chosen for this game; missing in games saved before there were any. */
+  ponder?: boolean;
   player: Color;
   tc: TimeControl | null;
   clocks: Clocks;
@@ -52,18 +54,23 @@ export type Saved = {
   reply: ChessReply | null;
 };
 
+/** How the bot may use the desktop in this game. Only what's switched on is kept or sent. */
+export type EngineOptions = Pick<Saved, "ponder">;
+export const engineOptions = ({ ponder }: EngineOptions): EngineOptions => (ponder ? { ponder } : {});
+
 function newId(): string {
   // randomUUID needs a secure page; this works everywhere.
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export function freshGame(player: Color, control: TimeControl | null, version: string | null = null): Saved {
+export function freshGame(player: Color, control: TimeControl | null, version: string | null = null, options: EngineOptions = {}): Saved {
   const base = control?.baseMs ?? 0;
   return {
     v: 2,
     id: newId(),
     game: START_GAME,
     version,
+    ...engineOptions(options),
     player,
     tc: control,
     clocks: { white: base, black: base },

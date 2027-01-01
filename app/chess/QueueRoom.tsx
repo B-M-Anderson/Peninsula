@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Button } from "../components/ui";
 import { waitText } from "./floor";
 import { NO_CLOCK, TIME_CONTROLS, type Saved } from "./game";
+import GemIcon from "./GemIcon";
 import { joinQueue, leaveQueue, type Waiting } from "./queue";
-import { versionName } from "./version";
+import { gemOf, versionName } from "./version";
 
 /** Your place in line, and the button that starts your game when it's your turn. */
 export default function QueueRoom({ waiting, busy, onStart }: { waiting: Waiting; busy: boolean; onStart: (game: Saved) => void }) {
@@ -61,6 +62,7 @@ export default function QueueRoom({ waiting, busy, onStart }: { waiting: Waiting
 
   return (
     <section className="ch-queue" data-ready={state?.state === "ready"} aria-label="Your place in line">
+      <GemIcon bot={gemOf(game.version) ?? "Original"} size={132} />
       <div className="ch-queue-state" role="status">
         {body}
       </div>
@@ -72,7 +74,7 @@ export default function QueueRoom({ waiting, busy, onStart }: { waiting: Waiting
       <div className="ch-queue-foot">
         <label>
           <span>
-            Your game: {versionName(game.version)}, you play {game.player},
+            {versionName(game.version)}, you play {game.player}
           </span>
           <select value={kind} onChange={(e) => change(e.target.value)} aria-label="Time control">
             {TIME_CONTROLS.map((t) => (

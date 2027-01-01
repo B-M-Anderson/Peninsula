@@ -6,7 +6,7 @@ import { projectSlug, publishedProjects } from "./data/projects";
 // noindex); API routes aren't pages. Served at /sitemap.xml.
 export default function sitemap(): MetadataRoute.Sitemap {
   // YT/SUBSTACK OFF: add "/posts" back after "/projects".
-  const paths = ["", "/projects", "/about", "/chess", "/chess/play", "/chess/read", "/contact", ...publishedProjects.map((p) => `/projects/${projectSlug(p)}`)];
+  const paths = ["", "/projects", "/about", "/chess", "/chess/learn", "/chess/read", "/contact", ...publishedProjects.map((p) => `/projects/${projectSlug(p)}`)];
   return paths.map((path) => ({
     url: `${SITE_URL}${path}`,
     changeFrequency: "weekly",

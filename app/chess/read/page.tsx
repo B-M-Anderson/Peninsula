@@ -24,12 +24,12 @@ export default async function ReadPage() {
   const source = await engineSource();
   const article = await siteSection(source);
   const play = (
-    <Button variant="primary" href="/chess/play" className="ch-big">
+    <Button variant="primary" href="/chess" className="ch-big">
       Play against JewelBot
     </Button>
   );
   return (
-    <PageFrame title={<Title>How JewelBot works</Title>} kicker={<TextLink href="/chess">&larr; JewelBot</TextLink>} maxWidth={680} minHeight="60vh">
+    <PageFrame title={<Title>How JewelBot works</Title>} kicker={<TextLink href="/chess/learn">&larr; About JewelBot</TextLink>} maxWidth={680} minHeight="60vh">
       <div className="ar-page">
         <QueueNotice />
         <p>{play}</p>

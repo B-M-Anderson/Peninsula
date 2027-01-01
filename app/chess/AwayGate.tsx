@@ -30,7 +30,7 @@ export default function AwayGate({ floor, away, onPeek, children }: { floor: Che
               <Button onClick={onPeek}>Look at my saved game</Button>
             ) : (
               <p>
-                <Link href="/chess/read">Or read how it works</Link>
+                <Link href="/chess/learn">Or learn more about it</Link>
               </p>
             )}
           </div>

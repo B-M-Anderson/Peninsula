@@ -10,7 +10,7 @@ import { CHESS_NODE } from "./node";
 type Source = { repo: string; branch: string };
 
 /** Used when the desktop can't be asked, and for the article until a new repo has its own. */
-const DEFAULT: Source = { repo: "B-M-Anderson/Jewel", branch: "pst-eval" };
+const DEFAULT: Source = { repo: "B-M-Anderson/Jewel", branch: "emerald" };
 
 export const REFRESH_SECONDS = 3600;
 

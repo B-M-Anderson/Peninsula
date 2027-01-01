@@ -8,8 +8,8 @@ import { TIME_CONTROLS, clockText } from "./game";
 /** The most this site lets one move take. */
 const SITE_CAP_MS = 5000;
 
-/** The rule in Jewel's UCI loop: a thirtieth of the clock plus most of the increment, never over half of what's left. */
-const budget = (leftMs: number, incMs: number) => Math.max(Math.min(Math.floor(leftMs / 30) + Math.floor((incMs * 3) / 4), Math.floor(leftMs / 2)), 20);
+/** What the gems plan around (time_budget in src/uci.jl): a twenty-eighth of the clock plus most of the increment, never over a quarter of what's left. */
+const budget = (leftMs: number, incMs: number) => Math.max(Math.min(leftMs / 28 + incMs * 0.7, leftMs / 4), 20);
 
 const seconds = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 
@@ -44,13 +44,13 @@ export default function ThinkTool({ figure }: { figure: number }) {
           <i className="ch-budget-used" style={{ width: `${Math.min(100, (used / scale) * 100)}%` }} />
         </div>
         <p role="status">
-          It gives itself <b>{seconds(wanted)}</b> for this move.
+          It plans on about <b>{seconds(wanted)}</b> for this move.
           {wanted > SITE_CAP_MS ? ` Here that’s cut to ${seconds(SITE_CAP_MS)}, so one game can’t hog the desktop.` : ""}
         </p>
       </div>
       <figcaption>
-        <b>Figure {figure}.</b> JewelBot&rsquo;s time rule: a thirtieth of its clock plus three quarters of the increment, and never more than half of what&rsquo;s left. Pick a time control and drag the clock down. The pale
-        bar is what it asks for; the solid bar is what this site allows.
+        <b>Figure {figure}.</b> The gems&rsquo; time rule: a twenty-eighth of the clock plus most of the increment, and never more than a quarter of what&rsquo;s left. They finish early when the move looks settled and take longer when it doesn&rsquo;t. Pick a time control and drag the clock down. The pale
+        bar is the plan, the solid bar is what this site allows.
       </figcaption>
     </figure>
   );

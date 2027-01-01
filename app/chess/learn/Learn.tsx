@@ -12,7 +12,18 @@ export default function Learn() {
     <article className="ch-article ch-learn">
       <QueueNotice />
       <p className="ch-lede">
-        JewelBot is a chess engine I&rsquo;m writing from scratch in Julia, and it runs on an old desktop in my house. You can play it here or watch other people&rsquo;s games against it. I&rsquo;m still working on it, so check back to see whether it&rsquo;s gotten any better.
+        JewelBot is a family of chess engines built from scratch in Julia, and they all run on an old desktop in my house. Each one is named after a gem and judges a position in its own way. I&rsquo;m still working on them, so check back to see whether they&rsquo;ve gotten any better.
+      </p>
+
+      <h2>The gems</h2>
+      <p>
+        <b>Emerald</b> searches the most positions and judges each with a small neural network. <b>Ruby</b> looks at every pair of pieces at once, using a table squeezed down until it fits in the processor&rsquo;s cache. <b>Sapphire</b> searches far fewer and leans on a small transformer, the kind of network chatbots use, to tell it which moves are worth a look. The <b>Original</b> only counts pieces, and it&rsquo;s the one to play if you&rsquo;d like to win.
+      </p>
+      <p>
+        <b>Diamond</b> is the title for whichever gem is strongest with the whole desktop to itself. It only plays on <TextLink href="https://lichess.org/@/JewelBot">Lichess</TextLink>.
+      </p>
+      <p>
+        I wrote a longer explanation of how they search, what makes each one different and how strong they are, with positions you can step through. <TextLink href="/chess/read">Read how JewelBot works</TextLink>.
       </p>
 
       <h2>The desktop right now</h2>
@@ -23,16 +34,11 @@ export default function Learn() {
 
       <h2>How long it thinks</h2>
       <p>
-        You pick the time control and JewelBot has to work with it. Before each move it sets a budget based on what&rsquo;s left on its clock, so the time it spends changes during a game. It searches one half-move deeper at a time and stops once it doesn&rsquo;t expect the next depth to fit.
+        You pick the time control and the gem has to work with it. Before each move it makes a plan based on what&rsquo;s left on its clock, so the time it spends changes during a game. The original uses a simpler rule of its own.
       </p>
       <ThinkTool figure={2} />
 
       <Lichess table={1} />
-
-      <h2>How it works</h2>
-      <p>
-        I wrote a longer explanation of how it searches and scores positions, how it stores a board in 64-bit numbers, and where it still messes up. It has positions you can step through. <TextLink href="/chess/read">Read about how JewelBot works</TextLink>.
-      </p>
     </article>
   );
 }

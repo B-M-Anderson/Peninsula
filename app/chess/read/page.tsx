@@ -9,7 +9,7 @@ import { engineSource, siteSection, sourceUrl } from "../readme";
 import "../chess.css";
 import "../article.css";
 
-const description = "How JewelBot, a chess engine written in Julia, searches, scores positions and spends its time.";
+const description = "How JewelBot's gems, a family of chess engines written in Julia, search ahead, judge positions and spend their time.";
 
 export const metadata: Metadata = {
   title: "How JewelBot works",

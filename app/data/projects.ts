@@ -54,22 +54,24 @@ The knight started as Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
 
   {
     title: "JewelBot",
-    summary: "A chess engine written in Julia, playing on Lichess as JewelBot, being taught to judge positions with a learned evaluation.",
-    description: `**JewelBot** is a chess engine I'm writing from scratch in **Julia**. It uses bitboards, and it searches with negamax and alpha-beta pruning, MVV-LVA move ordering, quiescence search and iterative deepening. It speaks UCI, so any chess GUI can play it.
+    summary: "A family of chess engines written in Julia, each judging positions its own way. Play them here or watch them on Lichess.",
+    description: `**JewelBot** is a family of chess engines built from scratch in **Julia**. They share one board and one set of rules, and each is named after a gem and has its own way of judging a position.
 
-To measure it, I have it play matches against Stockfish limited to 1320 Elo in Cute Chess, with a fixed time control and a book of opening positions, so I can repeat the same experiment after every change. The first version scored about even with that opponent.
+**Emerald** searches millions of positions a move and scores them with a small neural network trained on about 248 million positions from Lichess. **Ruby** looks at every pair of pieces on the board through a hashed table small enough to fit in the processor's cache. **Sapphire** searches far fewer positions and leans on a small transformer, the kind of network chatbots are built on, to tell it which moves are worth a look. **Diamond** is the title for whichever gem is strongest on all four cores of my desktop, and it only plays on Lichess.
 
-Right now its evaluation only counts material, so it has no sense of where pieces belong. That's what I'm fixing next, with a piece-square-table evaluation trained on positions using Texel tuning, which later becomes the first layer of a small neural network.
+To measure them, each version plays around 100 games against Stockfish held to a set rating, and the gems play each other. Emerald 1.2 comes out at about 2950 on that scale. The first version, which only counted pieces, was about 1250.
 
-It plays on Lichess as the bot account JewelBot: https://lichess.org/@/JewelBot
+They know the endgame exactly once five pieces or fewer are left, and they can think during your turn if you let them.
 
-You can also play it right here on this site: https://www.bennett-anderson.com/chess
+Play them on this site: https://www.bennett-anderson.com/chess
 
-To see how it searches, scores positions and spends its time, read how it works: https://www.bennett-anderson.com/chess/read
+Read how they work: https://www.bennett-anderson.com/chess/read
 
-**Built with** Julia, UCI, lichess-bot, and Cute Chess and Stockfish for testing.`,
+Watch on Lichess: https://lichess.org/@/JewelBot
+
+**Built with** Julia, PyTorch, UCI, lichess-bot and Syzygy tables, with Stockfish for testing.`,
     date: "November 25, 2026",
-    skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Texel Tuning", "Machine Learning"],
+    skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Neural Networks", "Machine Learning"],
     importantSkills: ["Julia", "Search Algorithms", "Machine Learning"],
     media: "none",
     aiUsage: 50,

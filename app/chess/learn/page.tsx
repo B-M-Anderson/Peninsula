@@ -5,7 +5,7 @@ import { openGraphFor } from "../../lib/og";
 import Learn from "./Learn";
 import "../chess.css";
 
-const description = "What JewelBot is, what it runs on, how each version has done, and how it decides how long to think.";
+const description = "What JewelBot is, the gems you can play, what they run on, how each version has done, and how they decide how long to think.";
 
 export const metadata: Metadata = {
   title: "About JewelBot",

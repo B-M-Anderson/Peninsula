@@ -4,7 +4,7 @@ import { openGraphFor } from "../lib/og";
 import PlayClient from "./play/PlayClient";
 import "./chess.css";
 
-const description = "Play JewelBot, the chess engine I'm writing in Julia. Pick a bot, a clock and a side. It runs on an old desktop in my house.";
+const description = "Play JewelBot, my family of chess engines written in Julia. Pick a gem, a clock and a side. They run on an old desktop in my house.";
 
 export const metadata: Metadata = {
   title: "JewelBot",

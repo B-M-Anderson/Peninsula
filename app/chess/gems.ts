@@ -10,6 +10,7 @@ const ORIGINAL = "Original";
 export const DIAMOND = "Diamond";
 const ABOUT: Record<string, string> = {
   Emerald: "Looks millions of positions ahead and judges them with a small neural network.",
+  Ruby: "Reads every pair of pieces on the board at once, from a table small enough to fit in the processor's cache.",
   [DIAMOND]: "The strongest gem, using all four cores of my desktop. It only plays on Lichess.",
   [ORIGINAL]: "The first version. Counts up the pieces and doesn't know much else.",
 };

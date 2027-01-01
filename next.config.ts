@@ -35,7 +35,11 @@ const nextConfig: NextConfig = {
   // YT/SUBSTACK OFF: the Posts page is offline, so old links go home. Temporary (307)
   // so browsers don't remember it after the page returns.
   async redirects() {
-    return [{ source: "/posts", destination: "/", permanent: false }];
+    return [
+      { source: "/posts", destination: "/", permanent: false },
+      // The play screen is now the front of the JewelBot section.
+      { source: "/chess/play", destination: "/chess", permanent: false },
+    ];
   },
   // The way round for browsers that can't reach the chess desktop directly
   // (see app/chess/node.ts). Only the desktop's own routes are forwarded.

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import PageFrame from "../components/PageFrame";
 import { openGraphFor } from "../lib/og";
-import Landing from "./Landing";
 import Title from "./Title";
+import PlayClient from "./play/PlayClient";
 import "./chess.css";
 
-const description = "JewelBot, the chess engine I'm writing in Julia. Play it, or read how it works. It runs on an old desktop in my house.";
+const description = "Play JewelBot, the chess engine I'm writing in Julia. Pick a bot, a clock and a side. It runs on an old desktop in my house.";
 
 export const metadata: Metadata = {
   title: "JewelBot",
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 export default function ChessPage() {
   return (
-    <PageFrame title={<Title>JewelBot</Title>} maxWidth={680} minHeight="60vh">
-      <Landing />
+    <PageFrame title={<Title scores={false}>JewelBot</Title>} maxWidth={980} minHeight="60vh">
+      <PlayClient />
     </PageFrame>
   );
 }

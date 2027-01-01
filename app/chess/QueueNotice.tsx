@@ -10,7 +10,7 @@ export default function QueueNotice() {
   return (
     <p className="ch-full ch-queue-notice" role="status">
       {state.state === "ready" ? "Your board is ready. " : `You're number ${state.position} in line. `}
-      <Link href="/chess/play">{state.state === "ready" ? "Start your game" : "Back to your place"}</Link>
+      <Link href="/chess">{state.state === "ready" ? "Start your game" : "Back to your place"}</Link>
     </p>
   );
 }

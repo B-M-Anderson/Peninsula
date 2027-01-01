@@ -12,7 +12,6 @@ import Thinking from "./Thinking";
 import { findVersion, gemOf, versionName } from "./version";
 import { noteTally } from "./status";
 import { nodePost } from "./node";
-import { BusyLine } from "./Floor";
 import { Tally } from "./Record";
 import { SOUND_KEY, clockText, freshGame, isOver, outcomeText, read, storeSaved, write, type Clocks, type Color, type Saved } from "./game";
 import { applyMove, material, parseFen, premoveTargets, sqIndex, sqName, type Squares } from "./board";
@@ -56,7 +55,7 @@ function engineNote(status: ChessStatusResponse | null): string {
   if (!status) return "Checking on the desktop…";
   if (!status.online) return "The desktop that runs JewelBot is off right now, so the board can't take moves.";
   if (!status.build?.playable) return "The current build can't choose moves yet, so random legal moves stand in.";
-  return `The desktop's current build is ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
+  return "";
 }
 
 function Taken({ types, color, ahead }: { types: string[]; color: "w" | "b"; ahead: number }) {
@@ -592,7 +591,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           </span>
         )}
         <span className="ch-who">
-          <strong>{isYou ? "You" : "JewelBot"}</strong>
+          <strong>{isYou ? "You" : versionName(opponent?.version ?? saved.version)}</strong>
           <Taken types={lost[theirs]} color={theirs} ahead={c === "w" ? balance : -balance} />
         </span>
         {tc ? (
@@ -670,10 +669,6 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
             )
           : null}
         {strip(bottom)}
-        <p className="ch-underboard">
-          <Link href="/chess/read">Read how JewelBot works &rarr;</Link>
-        </p>
-        <BusyLine />
       </div>
 
       <div className="ch-side">
@@ -799,7 +794,9 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           </ol>
         ) : null}
 
-        <p className="ch-note">{engineNote(status)}</p>
+        <p className="ch-note">
+          {engineNote(status)} <Link href="/chess/learn">Learn more</Link>
+        </p>
       </div>
     </div>
   );

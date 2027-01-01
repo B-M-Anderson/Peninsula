@@ -4,7 +4,6 @@ import { useState, useSyncExternalStore } from "react";
 import { json, type ChessMoveResponse, type ChessStatusResponse } from "../../lib/api-types";
 import AwayGate from "../AwayGate";
 import ChessClient from "../ChessClient";
-import Floor from "../Floor";
 import QueueRoom from "../QueueRoom";
 import { useFloor } from "../floor";
 import { SOUND_KEY, isOver, loadSaved, read, type Saved } from "../game";
@@ -83,14 +82,12 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
             {notice}
           </p>
         ) : null}
-        <Floor />
       </>
     );
   }
 
   if (!saved || choosing) {
     return (
-      <>
         <AwayGate floor={floor} away={onLichess(floor)}>
           <Setup
             last={saved}
@@ -109,8 +106,6 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
             }
           />
         </AwayGate>
-        {onLichess(floor) ? null : <Floor />}
-      </>
     );
   }
   return (

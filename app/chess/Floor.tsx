@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { ChessFloorResponse } from "../lib/api-types";
 import { parseFen, sqIndex } from "./board";
 import { clockTime, closingSoon, useFloor, waitText } from "./floor";
-import { START_GAME } from "./game";
 import { WATCH_LABEL, WATCH_URL, onLichess } from "./watch";
 
 // The desktop at a glance: its boards with the games on them, its engines
@@ -161,36 +160,15 @@ export function Meter({ floor }: { floor: ChessFloorResponse }) {
   );
 }
 
-/** The board beside the setup form on wide screens: just the starting position, from the side you'll play. */
-export function ShowBoard({ black }: { black: boolean }) {
-  return (
-    <div className="ch-show ch-floor">
-      <MiniBoard board={{ slot: 0, serial: 0, fen: START_GAME.fen, plies: 0, jewel: black ? "white" : "black", tc: "none", thinking: false, last: null, seconds: 0 }} />
-    </div>
-  );
-}
-
-/** Every board at a glance, live, for the play screen. */
-export function BoardStrip() {
+/** One line of how busy it is, for beside a game. */
+export function BusyLine() {
   const floor = useFloor();
-  if (floor === undefined) return <div className="ch-strip" aria-hidden="true" />;
-  if (!floor) return <p className="ch-note">The desktop that runs JewelBot is off right now.</p>;
-  if (floor.closed) return null;
-  const free = Math.max(0, floor.cap - floor.playing - floor.held);
+  if (!floor || floor.closed) return null;
   return (
-    <div className="ch-strip ch-floor">
-      <span className="ch-strip-boards" aria-hidden="true">
-        {Array.from({ length: floor.cap }, (_, i) => {
-          const board = floor.boards.find((b) => b.slot === i + 1) ?? null;
-          return (
-            <span key={i} data-open={!board}>
-              <MiniBoard key={board?.serial ?? 0} board={board} />
-            </span>
-          );
-        })}
-      </span>
-      <small role="status">{floor.canStart ? `${free} of ${floor.cap} boards open` : `All boards are taken. The wait is ${waitText(floor.waitSeconds)}.`}</small>
-    </div>
+    <p className="ch-busyline">
+      <Meter floor={floor} />
+      <span>{headline(floor)}</span>
+    </p>
   );
 }
 

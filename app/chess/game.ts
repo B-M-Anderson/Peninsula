@@ -1,7 +1,6 @@
 // A game as it's kept in this browser, plus time controls and the clock.
 import type { ChessGame, ChessReply } from "../lib/api-types";
 import { material, parseFen } from "./board";
-import { versionName } from "./version";
 
 export type Color = "white" | "black";
 export type TimeControl = { id: string; label: string; kind: string; baseMs: number; incMs: number };
@@ -124,15 +123,14 @@ export function opponentHasOnlyKing(fen: string, flagged: Color): boolean {
 }
 
 export function outcomeText(s: Saved): string {
-  const bot = versionName(s.version);
-  if (s.resigned) return `You resigned. ${bot} wins.`;
+  if (s.resigned) return "You resigned. JewelBot wins.";
   if (s.flagged) {
     if (opponentHasOnlyKing(s.game.fen, s.flagged)) return "Time ran out, but a lone king can't win. Draw.";
-    return s.flagged === s.player ? `Your time ran out. ${bot} wins.` : `${bot} ran out of time. You win.`;
+    return s.flagged === s.player ? "Your time ran out. JewelBot wins." : "JewelBot's time ran out. You win.";
   }
   const o = s.game.outcome;
   if (!o.over) return "";
-  if (o.reason === "checkmate") return o.winner === s.player ? `Checkmate. You beat ${bot}.` : `Checkmate. ${bot} wins.`;
+  if (o.reason === "checkmate") return o.winner === s.player ? "Checkmate. You beat JewelBot." : "Checkmate. JewelBot wins.";
   const why: Record<string, string> = {
     stalemate: "stalemate",
     insufficient_material: "insufficient material",

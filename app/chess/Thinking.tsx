@@ -19,22 +19,13 @@ function evaluation(reply: ChessReply | null): { share: number; verdict: string 
   };
 }
 
-/** The one line that shows while the panel is closed. */
-function summary(s: NonNullable<ChessReply["search"]>): string {
-  const ahead = s.mate !== null ? `mate for ${s.mate > 0 ? "White" : "Black"}` : !s.cp ? "even" : `${s.cp > 0 ? "White" : "Black"} +${(Math.abs(s.cp) / 100).toFixed(1)}`;
-  return `${s.depth} half-moves ahead, ${ahead}`;
-}
-
-/** Collapsed, only the summary and the evaluation bar stay. */
+/** Collapsed, only the evaluation bar stays. */
 export default function Thinking({ reply, gem, open, onToggle }: { reply: ChessReply | null; gem?: boolean; open: boolean; onToggle: () => void }) {
   const { share, verdict } = evaluation(reply);
   return (
     <section className="ch-panel" aria-label="What JewelBot was thinking">
       <button type="button" className="ch-fold" aria-expanded={open} aria-controls="ch-thinking-body" onClick={onToggle}>
-        <span>
-          <strong>Its thinking</strong>
-          {reply?.search ? <small>{summary(reply.search)}</small> : reply ? <small>{reply.by === "random" ? "Random move" : "No search needed"}</small> : null}
-        </span>
+        <span className="md-label">What JewelBot was thinking</span>
       </button>
       <div className="ch-eval" role="img" aria-label={`Evaluation: ${verdict}`}>
         <span style={{ width: `${share * 100}%` }} />

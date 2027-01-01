@@ -4,8 +4,7 @@ import type { ChessLichess, ChessStatusResponse } from "../lib/api-types";
 import { Tally } from "./Record";
 import { useFloor } from "./floor";
 import { useChessStatus } from "./status";
-import { eloOf } from "./elo";
-import { gemOf, shortVersion, versionName } from "./version";
+import { shortVersion, versionName } from "./version";
 
 // JewelBot's life on Lichess, and how each version has done there and here.
 
@@ -87,7 +86,6 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
           <thead>
             <tr>
               <th scope="col">Version</th>
-              <th scope="col">Estimated Elo</th>
               <th scope="col">Visitors here</th>
               <th scope="col">Lichess</th>
               <th scope="col">Lichess rating</th>
@@ -99,22 +97,12 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
               const here = site.find((v) => v.version === name);
               const there = away.find((v) => v.version === name);
               const ratings = Object.entries(there?.ratings ?? {});
-              const rating = eloOf(name);
               return (
                 <tr key={name}>
                   <th scope="row">
-                    {gemOf(name) ? versionName(name) : shortVersion(name)}
+                    {shortVersion(name)}
                     {here?.current ? <small> current</small> : null}
                   </th>
-                  <td>
-                    {rating ? (
-                      <>
-                        <b>{rating.elo}</b> <small>±{rating.margin}</small>
-                      </>
-                    ) : (
-                      "–"
-                    )}
-                  </td>
                   <td>{here ? <Tally record={here.record} label={`${versionName(name)}'s record against visitors`} /> : "–"}</td>
                   <td>{there ? score(there) : "–"}</td>
                   <td>
@@ -134,7 +122,7 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
         </table>
       </div>
       <p className="ch-note">
-        Estimated Elo is an engine rating, which runs on a different scale from Lichess ratings. I measure it by having the version play Stockfish, held to a known rating, at a fraction of a second a move. The ± is the 95% range. Scores are JewelBot&rsquo;s: wins, losses, draws. Performance is the average rating of its rated opponents, moved up by as much as 400 points for winning or down by as much for losing. It appears after five rated games.
+        Scores are JewelBot&rsquo;s: wins, losses, draws. Performance is the average rating of its rated opponents, moved up by as much as 400 points for winning or down by as much for losing. It appears after five rated games.
         {untracked ? ` ${untracked} Lichess ${untracked === 1 ? "game" : "games"} played before versions were tracked ${untracked === 1 ? "counts" : "count"} only in the totals.` : ""}
       </p>
     </section>

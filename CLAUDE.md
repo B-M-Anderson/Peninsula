@@ -36,7 +36,7 @@ The X account is off too, tagged `X OFF` (links, share-card creator, structured 
 
 ## Pages & routes (current)
 
-- `/` home hub, `/projects` (+ `/projects/<slug>`), `/posts`, `/about`, `/chess` (labelled **JewelBot**, the play screen; `/chess/learn` explains it, `/chess/read` is the long article; `/chess/play` redirects here), `/contact` — in the navbar.
+- `/` home hub, `/projects` (+ `/projects/<slug>`), `/posts`, `/about`, `/chess` (labelled **JewelBot**; `/chess/play`, `/chess/read`), `/contact` — in the navbar.
 - `/ask` — askB.AI, **retired November 2026**: a static notice with a screenshot (noindex; not in the nav, search or sitemap). Linked from its project page. The `/api/concierge/*` routes are still there but no page calls them.
 - `/vault` — hidden easter-egg page (noindex, not in nav/sitemap).
 - `/darkroom` — photo gallery + gated upload (noindex, not in nav/sitemap; linked from Penrose on /about).

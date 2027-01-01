@@ -3,8 +3,7 @@
 import { useState } from "react";
 import type { ChessRecord } from "../lib/api-types";
 import { useChessStatus } from "./status";
-import { eloOf } from "./elo";
-import { versionName } from "./version";
+import { findVersion, versionName } from "./version";
 
 /** A win-loss-draw tally from JewelBot's side. */
 export function Tally({ record, label }: { record: Pick<ChessRecord, "wins" | "losses" | "draws">; label: string }) {
@@ -31,23 +30,15 @@ export function Tally({ record, label }: { record: Pick<ChessRecord, "wins" | "l
   );
 }
 
-/** Beside the title: each version's estimated rating and its own record against visitors here. */
+/** Beside the title: the current version's record against visitors here. */
 export default function Record() {
-  const versions = useChessStatus()?.versions ?? [];
-  return versions.map((v) => {
-    const rating = eloOf(v.version);
-    return (
-      <span key={v.version} className="ch-score ch-score-site">
-        <span className="ch-score-name">{versionName(v.version)}, on this site</span>
-        <span className="ch-score-line">
-          {rating ? (
-            <strong className="ch-rating" title={`Estimated engine rating, ±${rating.margin}`} aria-label={`Estimated engine rating: ${rating.elo}`}>
-              {rating.elo}
-            </strong>
-          ) : null}
-          <Tally record={v.record} label={`${versionName(v.version)}'s record on this site`} />
-        </span>
+  const current = findVersion(useChessStatus(), null);
+  return current ? (
+    <span className="ch-score ch-score-site">
+      <span className="ch-score-name">On this site</span>
+      <span className="ch-score-line">
+        <Tally record={current.record} label={`${versionName(current.version)}'s record on this site`} />
       </span>
-    );
-  });
+    </span>
+  ) : null;
 }

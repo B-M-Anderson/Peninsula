@@ -12,6 +12,7 @@ export default function GemPicker({ bots, value, onPick }: { bots: Bot[]; value:
   const row = useRef<HTMLDivElement>(null);
   /** Where a scroll we started is heading, so the stones it passes aren't picked on the way. */
   const heading = useRef<number | null>(null);
+  const placed = useRef(false);
   const index = Math.max(0, bots.findIndex((b) => b.id === value));
 
   const nearest = (el: HTMLDivElement) => {
@@ -24,9 +25,11 @@ export default function GemPicker({ bots, value, onPick }: { bots: Bot[]; value:
     const item = el?.children[index];
     if (!el || !item) return;
     const left = index * item.getBoundingClientRect().width;
+    const first = !placed.current;
+    placed.current = true;
     if (Math.abs(el.scrollLeft - left) < item.getBoundingClientRect().width / 2) return; // a swipe is already bringing it here
     heading.current = index;
-    el.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    el.scrollTo({ left, behavior: first || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [index]);
 
   const letGo = () => {

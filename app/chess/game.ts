@@ -41,7 +41,6 @@ export type Saved = {
   version?: string | null;
   /** Options chosen for this game; missing in games saved before there were any. */
   ponder?: boolean;
-  cores?: number;
   player: Color;
   tc: TimeControl | null;
   clocks: Clocks;
@@ -56,9 +55,8 @@ export type Saved = {
 };
 
 /** How the bot may use the desktop in this game. Only what's switched on is kept or sent. */
-export type EngineOptions = Pick<Saved, "ponder" | "cores">;
-export const ALL_CORES = 4;
-export const engineOptions = ({ ponder, cores }: EngineOptions): EngineOptions => ({ ...(ponder ? { ponder } : {}), ...(cores ? { cores } : {}) });
+export type EngineOptions = Pick<Saved, "ponder">;
+export const engineOptions = ({ ponder }: EngineOptions): EngineOptions => (ponder ? { ponder } : {});
 
 function newId(): string {
   // randomUUID needs a secure page; this works everywhere.

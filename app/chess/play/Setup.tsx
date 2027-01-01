@@ -8,9 +8,10 @@ import { eloOf } from "../elo";
 import { LiveGames } from "../Floor";
 import { clockTime, closingSoon, waitText } from "../floor";
 import GemIcon from "../GemIcon";
-import { ALL_CORES, NO_CLOCK, TIME_CONTROLS, freshGame, type Color, type Saved } from "../game";
-import { botsFrom } from "../gems";
-import { shortVersion } from "../version";
+import { NO_CLOCK, TIME_CONTROLS, freshGame, type Color, type Saved } from "../game";
+import { DIAMOND, botsFrom } from "../gems";
+import { WATCH_URL } from "../watch";
+import { gemOf, shortVersion } from "../version";
 import GemPicker from "./GemPicker";
 
 type Side = Color | "random";
@@ -22,32 +23,25 @@ const SIDES: Array<[Side, string]> = [
 
 const colorFor = (side: Side): Color => (side === "random" ? (Math.random() < 0.5 ? "white" : "black") : side);
 
-/** Wins, draws and losses, from the bot's side. */
-function Score({ label, record, none }: { label: string; record: { wins: number; draws: number; losses: number } | undefined; none: string }) {
-  const played = record && record.wins + record.draws + record.losses > 0;
+/** Wins, draws and losses, from the bot's side. Nothing until it has played. */
+function Score({ label, record }: { label: string; record: { wins: number; draws: number; losses: number } | undefined }) {
+  if (!record || !(record.wins + record.draws + record.losses)) return null;
   return (
     <div>
       <dt>{label}: </dt>
       <dd>
-        {played ? (
-          <>
-            <b>{record.wins}</b> won, <b>{record.draws}</b> drawn, <b>{record.losses}</b> lost
-          </>
-        ) : (
-          none
-        )}
+        <b>{record.wins}</b> won, <b>{record.draws}</b> drawn, <b>{record.losses}</b> lost
       </dd>
     </div>
   );
 }
 
-/** One of the bot's options. Until the desktop says this version can do it, it can't be switched on. */
-function Switch({ label, able, on, onChange }: { label: string; able: boolean; on: boolean; onChange: (on: boolean) => void }) {
+/** One of the bot's options. */
+function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label className="ch-item ch-toggle" data-able={able}>
+    <label className="ch-item ch-toggle">
       <span>{label}</span>
-      {able ? null : <small>Soon</small>}
-      <input type="checkbox" role="switch" checked={able && on} disabled={!able} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
       <i aria-hidden="true" />
     </label>
   );
@@ -61,15 +55,15 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, status, fl
   // Until someone picks: the first bot, and its newest version.
   const [botId, setBotId] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const bot = bots.find((b) => b.id === botId) ?? bots[0];
+  const bot = bots.find((b) => b.id === botId) ?? bots.find((b) => !b.lichessOnly) ?? bots[0];
   const version = bot?.versions.find((v) => v.version === picked) ?? bot?.versions[0];
   const rating = eloOf(version?.version);
-  const lichess = status?.lichess?.byVersion.find((v) => v.version === version?.version);
+  const onLichess = status?.lichess?.byVersion ?? [];
+  const lichess = onLichess.find((v) => (bot?.lichessOnly ? gemOf(v.version) === DIAMOND : v.version === version?.version));
 
   const [control, setControl] = useState(last ? (last.tc?.id ?? NO_CLOCK) : "5+3");
   const [side, setSide] = useState<Side>("random");
   const [ponder, setPonder] = useState(Boolean(last?.ponder));
-  const [allCores, setAllCores] = useState(Boolean(last?.cores));
 
   // With every board taken, the same choices get you a place in line.
   const closed = Boolean(floor?.closed);
@@ -84,7 +78,6 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, status, fl
     onPlay(
       freshGame(colorFor(side), TIME_CONTROLS.find((t) => t.id === control) ?? null, version?.version ?? null, {
         ponder: Boolean(version?.ponder && ponder),
-        cores: version?.multicore && allCores ? ALL_CORES : undefined,
       }),
     );
   }
@@ -97,7 +90,7 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, status, fl
             Back to your game
           </button>
         ) : null}
-        <TextLink href="/chess/learn">About</TextLink>
+        <TextLink href="/chess/read">How it works</TextLink>
       </div>
       <form
         className="ch-lobby"
@@ -135,8 +128,8 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, status, fl
                       </dd>
                     </div>
                   ) : null}
-                  <Score label="Visitors" record={version?.record} none="no games yet" />
-                  <Score label="Lichess" record={lichess} none="no games yet" />
+                  <Score label="Visitors" record={version?.record} />
+                  <Score label="Lichess" record={lichess} />
                 </dl>
               </div>
             </>
@@ -145,71 +138,83 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, status, fl
           ) : null}
         </div>
 
-        <div className="ch-choices">
-          <div className="ch-list">
-            <label className="ch-item">
-              <span>Version</span>
-              <select value={version?.version ?? ""} disabled={!version} onChange={(e) => setPicked(e.target.value)}>
-                {version ? null : <option value="">Newest</option>}
-                {bot?.versions.map((v, i) => (
-                  <option key={v.version} value={v.version}>
-                    {shortVersion(v.version.split("+")[0])}
-                    {i === 0 && bot.versions.length > 1 ? " (newest)" : ""}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={18} aria-hidden="true" />
-            </label>
-            <label className="ch-item">
-              <span>Time</span>
-              <select value={control} onChange={(e) => setControl(e.target.value)}>
-                {["Bullet", "Blitz", "Rapid"].map((kind) => (
-                  <optgroup key={kind} label={kind}>
-                    {TIME_CONTROLS.filter((t) => t.kind === kind).map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.label} {t.kind.toLowerCase()}
+        {bot?.lichessOnly ? (
+          <div className="ch-choices">
+            {lichess ? null : <p className="ch-away-note">It hasn&rsquo;t played yet. Diamond will be whichever gem wins a tournament between the others.</p>}
+            <div className="ch-go">
+              <Button variant="primary" href={WATCH_URL} className="ch-big">
+                {lichess ? "Watch on Lichess" : "JewelBot on Lichess"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="ch-choices">
+            <div className="ch-list">
+              {bot && bot.versions.length > 1 ? (
+                <label className="ch-item">
+                  <span>Version</span>
+                  <select value={version?.version ?? ""} disabled={!version} onChange={(e) => setPicked(e.target.value)}>
+                    {version ? null : <option value="">Newest</option>}
+                    {bot?.versions.map((v, i) => (
+                      <option key={v.version} value={v.version}>
+                        {shortVersion(v.version.split("+")[0])}
+                        {i === 0 && bot.versions.length > 1 ? " (newest)" : ""}
                       </option>
                     ))}
-                  </optgroup>
-                ))}
-                <option value={NO_CLOCK}>No clock</option>
-              </select>
-              <ChevronDown size={18} aria-hidden="true" />
-            </label>
-            <div className="ch-item" role="radiogroup" aria-label="Your side">
-              <span aria-hidden="true">Your side</span>
-              <div className="ch-seg">
-                {SIDES.map(([value, label]) => (
-                  <label key={value} title={label}>
-                    <input type="radio" name="side" value={value} checked={side === value} onChange={() => setSide(value)} aria-label={label} />
-                    <i data-side={value} aria-hidden="true">
-                      {value === "black" ? null : <b className="ch-piece" data-piece="wk" />}
-                      {value === "white" ? null : <b className="ch-piece" data-piece="bk" />}
-                    </i>
-                  </label>
-                ))}
+                  </select>
+                  <ChevronDown size={18} aria-hidden="true" />
+                </label>
+              ) : null}
+              <label className="ch-item">
+                <span>Time</span>
+                <select value={control} onChange={(e) => setControl(e.target.value)}>
+                  {["Bullet", "Blitz", "Rapid"].map((kind) => (
+                    <optgroup key={kind} label={kind}>
+                      {TIME_CONTROLS.filter((t) => t.kind === kind).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label} {t.kind.toLowerCase()}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                  <option value={NO_CLOCK}>No clock</option>
+                </select>
+                <ChevronDown size={18} aria-hidden="true" />
+              </label>
+              <div className="ch-item" role="radiogroup" aria-label="Your side">
+                <span aria-hidden="true">Your side</span>
+                <div className="ch-seg">
+                  {SIDES.map(([value, label]) => (
+                    <label key={value} title={label}>
+                      <input type="radio" name="side" value={value} checked={side === value} onChange={() => setSide(value)} aria-label={label} />
+                      <i data-side={value} aria-hidden="true">
+                        {value === "black" ? null : <b className="ch-piece" data-piece="wk" />}
+                        {value === "white" ? null : <b className="ch-piece" data-piece="bk" />}
+                      </i>
+                    </label>
+                  ))}
+                </div>
               </div>
+              {version?.ponder ? <Switch label="Think on my turn" on={ponder} onChange={setPonder} /> : null}
             </div>
-            <Switch label="Think on my turn" able={Boolean(version?.ponder)} on={ponder} onChange={setPonder} />
-            <Switch label="Use all 4 cores" able={Boolean(version?.multicore)} on={allCores} onChange={setAllCores} />
+  
+            {notice ? (
+              <p className="ch-full" role="alert">
+                {notice}
+              </p>
+            ) : null}
+            {floor && closingSoon(floor) ? (
+              <p className="ch-full" role="status">
+                The boards close at {clockTime(floor.mode.schedule.nextStart)} for JewelBot&rsquo;s Lichess hours. A game still going then has 20 minutes to finish.
+              </p>
+            ) : null}
+            <div className="ch-go">
+              <Button variant="primary" type="submit" className="ch-big" disabled={busy || closed}>
+                {closed ? "Boards are closed" : busy ? "Setting up the board…" : full && floor ? `Join the queue, ${waitText(floor.waitSeconds)}` : "Play"}
+              </Button>
+            </div>
           </div>
-
-          {notice ? (
-            <p className="ch-full" role="alert">
-              {notice}
-            </p>
-          ) : null}
-          {floor && closingSoon(floor) ? (
-            <p className="ch-full" role="status">
-              The boards close at {clockTime(floor.mode.schedule.nextStart)} for JewelBot&rsquo;s Lichess hours. A game still going then has 20 minutes to finish.
-            </p>
-          ) : null}
-          <div className="ch-go">
-            <Button variant="primary" type="submit" className="ch-big" disabled={busy || closed}>
-              {closed ? "Boards are closed" : busy ? "Setting up the board…" : full && floor ? `Join the queue, ${waitText(floor.waitSeconds)}` : "Play"}
-            </Button>
-          </div>
-        </div>
+        )}
       </form>
       <LiveGames floor={floor} />
     </>

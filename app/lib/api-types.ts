@@ -123,8 +123,6 @@ export type ChessVersion = {
   record: ChessRecord;
   /** It can think while the visitor does (`ponder: true` in a move). Missing: not yet. */
   ponder?: boolean;
-  /** It can search on all four cores (`cores: 4` in a move). Missing: not yet. */
-  multicore?: boolean;
 };
 
 export type ChessStatusResponse = {

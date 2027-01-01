@@ -11,6 +11,7 @@ import { nodePost } from "../node";
 import { joinQueue, leaveQueue, useQueue } from "../queue";
 import { useChessStatus } from "../status";
 import { onLichess } from "../watch";
+import HowItWorks from "./HowItWorks";
 import Setup from "./Setup";
 
 const noop = () => () => {};
@@ -82,35 +83,42 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
             {notice}
           </p>
         ) : null}
+        <HowItWorks />
       </>
     );
   }
 
   if (!saved || choosing) {
     return (
-      <AwayGate floor={floor} away={onLichess(floor)}>
-        <Setup
-          last={saved}
-          onPlay={(game) => void play(game)}
-          busy={starting}
-          floor={floor}
-          status={status}
-          notice={notice}
-          onCancel={
-            saved
-              ? () => {
-                  setSaved(loadSaved());
-                  setChoosing(false);
-                }
-              : undefined
-          }
-        />
-      </AwayGate>
+      <>
+        <AwayGate floor={floor} away={onLichess(floor)}>
+          <Setup
+            last={saved}
+            onPlay={(game) => void play(game)}
+            busy={starting}
+            floor={floor}
+            status={status}
+            notice={notice}
+            onCancel={
+              saved
+                ? () => {
+                    setSaved(loadSaved());
+                    setChoosing(false);
+                  }
+                : undefined
+            }
+          />
+        </AwayGate>
+        <HowItWorks />
+      </>
     );
   }
   return (
-    <AwayGate floor={floor} away={gone && !peeking} onPeek={() => setPeeking(true)}>
-      <ChessClient key={round} saved={saved} status={status} soundOn={read(SOUND_KEY) === "1"} paused={gone} onNewGame={() => setChoosing(true)} onRematch={(game) => void play(game)} />
-    </AwayGate>
+    <>
+      <AwayGate floor={floor} away={gone && !peeking} onPeek={() => setPeeking(true)}>
+        <ChessClient key={round} saved={saved} status={status} soundOn={read(SOUND_KEY) === "1"} paused={gone} onNewGame={() => setChoosing(true)} onRematch={(game) => void play(game)} />
+      </AwayGate>
+      <HowItWorks inGame />
+    </>
   );
 }

@@ -6,7 +6,7 @@ import AwayGate from "../AwayGate";
 import ChessClient from "../ChessClient";
 import QueueRoom from "../QueueRoom";
 import { useFloor } from "../floor";
-import { SOUND_KEY, isOver, loadSaved, read, type Saved } from "../game";
+import { SOUND_KEY, engineOptions, isOver, loadSaved, read, type Saved } from "../game";
 import { nodePost } from "../node";
 import { joinQueue, leaveQueue, useQueue } from "../queue";
 import { useChessStatus } from "../status";
@@ -20,7 +20,7 @@ export default function PlayClient() {
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const status = useChessStatus();
 
-  if (!hydrated) return <p className="ch-note">Loading the board…</p>;
+  if (!hydrated) return <p className="sr-only">Loading</p>;
   return <Loaded status={status} />;
 }
 
@@ -51,7 +51,7 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
     }
     let refused: Extract<ChessMoveResponse, { ok: false }> | null = null;
     try {
-      const r = await nodePost("/move", { moves: [], reply: false, game: game.id, tc: game.tc?.id ?? "none", version: game.version ?? undefined }, { timeoutMs: 10_000 });
+      const r = await nodePost("/move", { moves: [], reply: false, game: game.id, tc: game.tc?.id ?? "none", version: game.version ?? undefined, ...engineOptions(game) }, { timeoutMs: 10_000 });
       const data = await json<ChessMoveResponse>(r);
       if (!data.ok) refused = data;
     } catch {
@@ -88,24 +88,24 @@ function Loaded({ status }: { status: ChessStatusResponse | null }) {
 
   if (!saved || choosing) {
     return (
-        <AwayGate floor={floor} away={onLichess(floor)}>
-          <Setup
-            last={saved}
-            onPlay={(game) => void play(game)}
-            busy={starting}
-            floor={floor}
-            versions={status?.versions}
-            notice={notice}
-            onCancel={
-              saved
-                ? () => {
-                    setSaved(loadSaved());
-                    setChoosing(false);
-                  }
-                : undefined
-            }
-          />
-        </AwayGate>
+      <AwayGate floor={floor} away={onLichess(floor)}>
+        <Setup
+          last={saved}
+          onPlay={(game) => void play(game)}
+          busy={starting}
+          floor={floor}
+          status={status}
+          notice={notice}
+          onCancel={
+            saved
+              ? () => {
+                  setSaved(loadSaved());
+                  setChoosing(false);
+                }
+              : undefined
+          }
+        />
+      </AwayGate>
     );
   }
   return (

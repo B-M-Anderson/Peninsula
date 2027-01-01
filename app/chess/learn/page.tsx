@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import PageFrame from "../../components/PageFrame";
 import { Button, TextLink } from "../../components/ui";
 import { openGraphFor } from "../../lib/og";
-import Title from "../Title";
 import Learn from "./Learn";
 import "../chess.css";
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function LearnPage() {
   return (
-    <PageFrame title={<Title>About JewelBot</Title>} kicker={<TextLink href="/chess">&larr; Play</TextLink>} maxWidth={680} minHeight="60vh">
+    <PageFrame title="About JewelBot" kicker={<TextLink href="/chess">&larr; Play</TextLink>} maxWidth={680} minHeight="60vh">
       <Learn />
       <p>
         <Button variant="primary" href="/chess" className="ch-big">

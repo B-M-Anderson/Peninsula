@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import PageFrame from "../components/PageFrame";
 import { openGraphFor } from "../lib/og";
-import Title from "./Title";
 import PlayClient from "./play/PlayClient";
 import "./chess.css";
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function ChessPage() {
   return (
-    <PageFrame title={<Title compact>JewelBot</Title>} maxWidth={980} minHeight="60vh">
+    <PageFrame title="JewelBot" maxWidth={1120} minHeight="60vh">
       <div className="ch-play">
         <PlayClient />
       </div>

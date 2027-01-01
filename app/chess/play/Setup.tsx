@@ -6,7 +6,7 @@ import { NO_CLOCK, TIME_CONTROLS, freshGame, type Color, type Saved } from "../g
 import { Tally } from "../Record";
 import type { ChessFloorResponse, ChessVersion } from "../../lib/api-types";
 import { clockTime, closingSoon, waitText } from "../floor";
-import { gemOf, versionName } from "../version";
+import { versionName } from "../version";
 
 type Side = Color | "random";
 const SIDES: Array<[Side, string]> = [["white", "White"], ["black", "Black"], ["random", "Random"]];
@@ -15,9 +15,9 @@ const SIDES: Array<[Side, string]> = [["white", "White"], ["black", "Black"], ["
 type Props = { last: Saved | null; onPlay: (game: Saved) => void; onCancel?: () => void; busy?: boolean; notice?: string | null; versions?: ChessVersion[]; floor?: ChessFloorResponse | null };
 
 export default function Setup({ last, onPlay, onCancel, busy, notice, versions, floor }: Props) {
-  // Until someone picks, the newest gem is the opponent, or the current version if there are none.
+  // null follows the current version; picking an older one holds on to it.
   const [picked, setPicked] = useState<string | null>(null);
-  const opponent = versions?.find((v) => (picked ? v.version === picked : gemOf(v.version))) ?? versions?.find((v) => v.current);
+  const opponent = versions?.find((v) => (picked ? v.version === picked : v.current));
   const [control, setControl] = useState(last ? (last.tc?.id ?? NO_CLOCK) : "5+3");
   const [side, setSide] = useState<Side>("random");
 
@@ -44,11 +44,11 @@ export default function Setup({ last, onPlay, onCancel, busy, notice, versions, 
           <div className="ch-options ch-options-version">
             {versions.map((v) => (
               <label key={v.version}>
-                <input type="radio" name="version" value={v.version} checked={opponent?.version === v.version} onChange={() => setPicked(v.version)} />
+                <input type="radio" name="version" value={v.version} checked={opponent?.version === v.version} onChange={() => setPicked(v.current ? null : v.version)} />
                 <span>
                   <span>
                     <strong>{versionName(v.version)}</strong>
-                    <small>{gemOf(v.version) ? "New engine, judges with a neural network" : v.current ? "The original" : `Earlier version${v.committedAt ? `, ${v.committedAt.slice(0, 10)}` : ""}`}</small>
+                    <small>{v.current ? "Current version" : `Earlier version${v.committedAt ? `, ${v.committedAt.slice(0, 10)}` : ""}`}</small>
                   </span>
                   <Tally record={v.record} label={`${versionName(v.version)}'s record`} />
                 </span>

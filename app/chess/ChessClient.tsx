@@ -9,7 +9,7 @@ import { json, type ChessGame, type ChessMoveResponse, type ChessReply, type Che
 import Annotations, { markColor, toggleMark, type BoardMark } from "./Annotations";
 import { usePieceMotion } from "./usePieceMotion";
 import Thinking from "./Thinking";
-import { findVersion, gemOf, versionName } from "./version";
+import { findVersion, versionName } from "./version";
 import { noteTally } from "./status";
 import { nodePost } from "./node";
 import { BusyLine } from "./Floor";
@@ -737,7 +737,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           <strong>{tc ? `${tc.label} ${tc.kind.toLowerCase()}` : "No clock"}</strong>, you play {player} against {versionName(opponent?.version ?? saved.version)}.
           {opponent && !opponent.current && !over ? (
             <span className="ch-opponent">
-              {gemOf(opponent.version) ? "Its" : "This earlier version\u2019s"} record: <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
+              This earlier version&rsquo;s record: <Tally record={opponent.record} label={`${versionName(opponent.version)}'s record`} />
             </span>
           ) : null}
         </p>
@@ -780,7 +780,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           </Button>
         </div>
 
-        <Thinking reply={lastReply} gem={Boolean(gemOf(opponent?.version ?? saved.version))} open={folds.thinking} onToggle={() => fold("thinking")} />
+        <Thinking reply={lastReply} open={folds.thinking} onToggle={() => fold("thinking")} />
 
         {pairs.length ? (
           <button type="button" className="ch-fold ch-fold-bar" aria-expanded={folds.moves} aria-controls="ch-move-list" onClick={() => fold("moves")}>

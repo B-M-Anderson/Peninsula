@@ -2,8 +2,7 @@ import type { ChessReply } from "../lib/api-types";
 import { clockText } from "./game";
 
 // JewelBot's own account of its last move: how much time it gave itself, how
-// long each depth took, and why it stopped. Gems can stop partway through a
-// depth, so the rule about the next one not fitting is only for the original.
+// long each depth took, and why it stopped.
 
 const secs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 
@@ -20,7 +19,7 @@ function evaluation(reply: ChessReply | null): { share: number; verdict: string 
 }
 
 /** Collapsed, only the evaluation bar stays. */
-export default function Thinking({ reply, gem, open, onToggle }: { reply: ChessReply | null; gem?: boolean; open: boolean; onToggle: () => void }) {
+export default function Thinking({ reply, open, onToggle }: { reply: ChessReply | null; open: boolean; onToggle: () => void }) {
   const { share, verdict } = evaluation(reply);
   return (
     <section className="ch-panel" aria-label="What JewelBot was thinking">
@@ -31,18 +30,18 @@ export default function Thinking({ reply, gem, open, onToggle }: { reply: ChessR
         <span style={{ width: `${share * 100}%` }} />
       </div>
       <div id="ch-thinking-body" className="ch-fold-body" hidden={!open}>
-        <Report reply={reply} verdict={verdict} gem={gem} />
+        <Report reply={reply} verdict={verdict} />
       </div>
     </section>
   );
 }
 
-function Report({ reply, verdict, gem }: { reply: ChessReply | null; verdict: string; gem?: boolean }) {
+function Report({ reply, verdict }: { reply: ChessReply | null; verdict: string }) {
   if (!reply) return <p className="ch-note">After each reply, you&rsquo;ll see how JewelBot budgeted its time and how deep it got.</p>;
   if (reply.by === "random") return <p className="ch-note">JewelBot couldn&rsquo;t answer, so {reply.san} was picked at random.</p>;
   const s = reply.search;
   const t = reply.timing;
-  if (!s) return <p className="ch-note">{reply.san}: played without searching, because it was in the opening book or the only legal move.</p>;
+  if (!s) return <p className="ch-note">{reply.san}: played without searching, which happens when it&rsquo;s the only legal move.</p>;
 
   const depths = s.depths ?? [];
   const longest = Math.max(1, ...depths.map((d, i) => d.ms - (depths[i - 1]?.ms ?? 0)));
@@ -51,7 +50,7 @@ function Report({ reply, verdict, gem }: { reply: ChessReply | null; verdict: st
   let stop = "";
   if (last && t) {
     if (s.mate !== null) stop = "It stopped once it found a forced mate.";
-    else if (!gem && last.ms + 5 * lastStep > t.budgetMs) {
+    else if (last.ms + 5 * lastStep > t.budgetMs) {
       stop = `It stopped after depth ${last.depth}: it expects the next one to take about five times as long (${secs(5 * lastStep)}), more than it had left.`;
     }
   }

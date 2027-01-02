@@ -5,11 +5,11 @@ import { openGraphFor } from "../../lib/og";
 import QueueNotice from "../QueueNotice";
 import Readme from "../Readme";
 import Title from "../Title";
-import { engineSource, siteSection, sourceUrl } from "../readme";
+import { article } from "../readme";
 import "../chess.css";
 import "../article.css";
 
-const description = "How JewelBot, a chess engine written in Julia, searches, scores positions and spends its time.";
+const description = "How JewelBot, a chess engine written in Julia, searches, learned to judge positions and spends its time.";
 
 export const metadata: Metadata = {
   title: "How JewelBot works",
@@ -18,11 +18,8 @@ export const metadata: Metadata = {
   openGraph: openGraphFor("/chess/read", description),
 };
 
-export const revalidate = 3600; // look for a new README about once an hour
-
 export default async function ReadPage() {
-  const source = await engineSource();
-  const article = await siteSection(source);
+  const markdown = await article();
   const play = (
     <Button variant="primary" href="/chess/play" className="ch-big">
       Play against JewelBot
@@ -33,12 +30,11 @@ export default async function ReadPage() {
       <div className="ar-page">
         <QueueNotice />
         <p>{play}</p>
-        <Readme markdown={article.markdown} />
+        <Readme markdown={markdown} />
         <section className="ar-end" aria-label="Links">
           {play}
           <p>
             <TextLink href="/projects/jewelbot">About the project</TextLink>
-            {article.open ? <TextLink href={sourceUrl(source)}>Source code</TextLink> : null}
             <TextLink href="https://lichess.org/@/JewelBot">JewelBot on Lichess</TextLink>
           </p>
         </section>

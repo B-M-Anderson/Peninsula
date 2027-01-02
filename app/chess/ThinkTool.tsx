@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { TIME_CONTROLS, clockText } from "./game";
 
-// A figure you can work: JewelBot's own time rule, with the clock in your hands.
+// A figure you can work: the time rule this site uses, with the clock in your hands.
 
 /** The most this site lets one move take. */
 const SITE_CAP_MS = 5000;
 
-/** The rule in Jewel's UCI loop: a thirtieth of the clock plus most of the increment, never over half of what's left. */
+/** The desktop's rule (jewel_budget_ms in its server): a thirtieth of the clock plus most of the increment, never over half of what's left. */
 const budget = (leftMs: number, incMs: number) => Math.max(Math.min(Math.floor(leftMs / 30) + Math.floor((incMs * 3) / 4), Math.floor(leftMs / 2)), 20);
 
 const seconds = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
@@ -44,13 +44,13 @@ export default function ThinkTool({ figure }: { figure: number }) {
           <i className="ch-budget-used" style={{ width: `${Math.min(100, (used / scale) * 100)}%` }} />
         </div>
         <p role="status">
-          It gives itself <b>{seconds(wanted)}</b> for this move.
-          {wanted > SITE_CAP_MS ? ` Here that’s cut to ${seconds(SITE_CAP_MS)}, so one game can’t hog the desktop.` : ""}
+          It gets <b>{seconds(wanted)}</b> for this move.
+          {wanted > SITE_CAP_MS ? ` The limit here cuts that to ${seconds(SITE_CAP_MS)}, so one game can’t hog the desktop.` : ""}
         </p>
       </div>
       <figcaption>
-        <b>Figure {figure}.</b> JewelBot&rsquo;s time rule: a thirtieth of its clock plus three quarters of the increment, and never more than half of what&rsquo;s left. Pick a time control and drag the clock down. The pale
-        bar is what it asks for; the solid bar is what this site allows.
+        <b>Figure {figure}.</b> JewelBot&rsquo;s time for one move: a thirtieth of its clock plus three quarters of the increment, and never more than half of what&rsquo;s left. Pick a time control and drag the clock down. The pale
+        bar is what the rule gives; the solid bar is what this site allows.
       </figcaption>
     </figure>
   );

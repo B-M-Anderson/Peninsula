@@ -73,7 +73,7 @@ export const clockTime = (unixSeconds: number) => new Date(unixSeconds * 1000).t
 /** The boards are about to close for the daily Lichess hours. */
 export function closingSoon(floor: ChessFloorResponse, withinSeconds = 20 * 60): boolean {
   const { schedule } = floor.mode;
-  return !floor.closed && schedule.on && schedule.nextStart - floor.now <= withinSeconds;
+  return !floor.closed && schedule.on && !floor.mode.day?.capped && schedule.nextStart - floor.now <= withinSeconds;
 }
 
 /** "under a minute", "about 4 min". */

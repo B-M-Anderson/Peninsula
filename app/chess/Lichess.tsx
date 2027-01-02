@@ -4,6 +4,7 @@ import type { ChessLichess, ChessStatusResponse } from "../lib/api-types";
 import { Tally } from "./Record";
 import { useFloor } from "./floor";
 import { useChessStatus } from "./status";
+import { eloOf } from "./elo";
 import { shortVersion, versionName } from "./version";
 
 // JewelBot's life on Lichess, and how each version has done there and here.
@@ -28,7 +29,7 @@ function Summary({ lichess, playing }: { lichess: ChessLichess; playing: string 
         <a href={lichess.url} target="_blank" rel="noopener noreferrer">
           @{lichess.username} &#8599;
         </a>
-        , where it plays people and other bots. {lichess.ratings.length ? "Its " : ""}
+        , where it plays other bots every evening and takes challenges during the day. {lichess.ratings.length ? "Its " : ""}
         {list(lichess.ratings.map((r) => `${(SPEED[r.speed] ?? r.speed).toLowerCase()} rating is ${r.rating}${r.provisional ? " (provisional)" : ""}`))}
         {lichess.ratings.length ? ". " : ""}
         Over <b>{total.games}</b> {total.games === 1 ? "game" : "games"} ({total.rated} rated) it has won <b>{total.wins}</b>, lost <b>{total.losses}</b> and drawn <b>{total.draws}</b>.
@@ -77,7 +78,7 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
   return (
     <section className="ch-byversion" aria-labelledby="ch-byversion-title">
       <h2 id="ch-byversion-title">Progress by version</h2>
-      <p>When I change the version number, you can still play the old JewelBot and it keeps its own record, so you can check whether the new one is really any better.</p>
+      <p>Each version keeps its own record, so you can check whether the new one is really any better. The newest is the one you play here.</p>
       <p className="ch-tablehead">
         <b>Table {table}.</b> Each version&rsquo;s results.
       </p>
@@ -86,7 +87,8 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
           <thead>
             <tr>
               <th scope="col">Version</th>
-              <th scope="col">Visitors here</th>
+              <th scope="col">Est. rating</th>
+              <th scope="col">Visitors</th>
               <th scope="col">Lichess</th>
               <th scope="col">Lichess rating</th>
               <th scope="col">Performance</th>
@@ -96,6 +98,7 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
             {names.map((name) => {
               const here = site.find((v) => v.version === name);
               const there = away.find((v) => v.version === name);
+              const rating = eloOf(name);
               const ratings = Object.entries(there?.ratings ?? {});
               return (
                 <tr key={name}>
@@ -103,6 +106,7 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
                     {shortVersion(name)}
                     {here?.current ? <small> current</small> : null}
                   </th>
+                  <td title={rating ? `Give or take ${rating.margin}` : undefined}>{rating?.elo ?? "–"}</td>
                   <td>{here ? <Tally record={here.record} label={`${versionName(name)}'s record against visitors`} /> : "–"}</td>
                   <td>{there ? score(there) : "–"}</td>
                   <td>
@@ -122,7 +126,8 @@ function ByVersion({ status, table }: { status: ChessStatusResponse; table: numb
         </table>
       </div>
       <p className="ch-note">
-        Scores are JewelBot&rsquo;s: wins, losses, draws. Performance is the average rating of its rated opponents, moved up by as much as 400 points for winning or down by as much for losing. It appears after five rated games.
+        Scores are JewelBot&rsquo;s: wins, losses, draws. The estimated rating comes from about 100 games against Stockfish held to a set strength, give or take about 50, and doesn&rsquo;t line up with Lichess or human ratings. Performance is the average rating of its rated opponents, moved up by as much as 400 points for winning or down by as much for losing. It appears after five rated games.
+        {names.some((n) => / [BC]$/.test(shortVersion(n))) ? " B and C are other designs I’m trying out." : ""}
         {untracked ? ` ${untracked} Lichess ${untracked === 1 ? "game" : "games"} played before versions were tracked ${untracked === 1 ? "counts" : "count"} only in the totals.` : ""}
       </p>
     </section>
@@ -135,7 +140,7 @@ export default function Lichess({ table }: { table: number }) {
   if (!status?.online) return null;
   return (
     <>
-      {status.lichess ? <Summary lichess={status.lichess} playing={floor?.closed === "lichess" ? (floor.lichessGame ?? null) : undefined} /> : null}
+      {status.lichess ? <Summary lichess={status.lichess} playing={floor?.closed === "lichess" ? (floor.lichessGame ?? null) : floor?.boards.find((b) => b.lichess)?.lichess} /> : null}
       <ByVersion status={status} table={table} />
     </>
   );

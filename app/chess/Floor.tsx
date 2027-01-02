@@ -46,16 +46,17 @@ function MiniBoard({ board }: { board: Board | null }) {
 function boardLine(board: Board): string {
   if (board.thinking) return "JewelBot is thinking";
   if (!board.plies) return "Setting up";
-  return "Visitor to move";
+  return board.lichess ? "Opponent to move" : "Visitor to move";
 }
 
 function engineLine(engine: EngineState): string {
   if (engine.state === "thinking") return `Thinking on board ${engine.board}${engine.depth ? `, depth ${engine.depth}` : ""}`;
   if (engine.state === "starting") return "Starting up";
+  if (engine.pondering) return engine.board ? `Thinking ahead on board ${engine.board}` : "Thinking ahead";
   return engine.state === "idle" ? "Waiting for a move" : "Switched off";
 }
 
-function Gem({ number }: { number: number }) {
+function Marker({ number }: { number: number }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,6 +117,11 @@ function Boards({ floor }: { floor: ChessFloorResponse }) {
                 Board {slot}
                 {board ? ` · ${timeName(board.tc)}` : ""}
               </strong>
+              {board?.lichess ? (
+                <a className="ch-tile-link" href={board.lichess} target="_blank" rel="noopener noreferrer">
+                  On Lichess &#8599;
+                </a>
+              ) : null}
               <small>
                 {board ? `${boardLine(board)}${board.plies ? ` · move ${Math.floor(board.plies / 2) + 1}` : ""}` : state === "held" ? "Held for the next in line" : "Open"}
               </small>
@@ -138,7 +144,7 @@ function Boards({ floor }: { floor: ChessFloorResponse }) {
 
       {floor.engines.map((engine) => (
         <span key={engine.engine} className="ch-token" data-token={engine.engine} data-state={engine.state} aria-hidden="true">
-          <Gem number={engine.engine} />
+          <Marker number={engine.engine} />
         </span>
       ))}
     </div>
@@ -176,6 +182,7 @@ export function BusyLine() {
 function Hours({ floor }: { floor: ChessFloorResponse }) {
   const { schedule } = floor.mode;
   if (!schedule.on) return null;
+  if (floor.mode.day?.capped) return <p className="ch-note">JewelBot has played its limit of Lichess games for today, so the boards here stay open this evening.</p>;
   const range = `${clockTime(schedule.nextStart)} to ${clockTime(schedule.nextEnd)}`;
   if (floor.closed) return null;
   return closingSoon(floor) ? (
@@ -188,7 +195,7 @@ function Hours({ floor }: { floor: ChessFloorResponse }) {
       <a href={WATCH_URL} target="_blank" rel="noopener noreferrer">
         Lichess, where you can watch
       </a>
-      . The boards here are closed then.
+      . The boards here are closed then.{floor.mode.day?.accepting ? " Until then it also takes challenges there, one at a time, when a board here is free." : ""}
     </p>
   );
 }
@@ -243,7 +250,7 @@ export default function Floor({ figure }: { figure?: number }) {
 
       <figcaption>
         {figure ? <b>Figure {figure}. </b> : null}
-        The desktop, live. Each board is a real game in progress, shown without names, and each numbered gem is an engine. When all {floor ? floor.cap : "the"} boards are taken, new players line up. Wait times are estimates
+        The desktop, live. Each board is a real game in progress, shown without names, and the numbered markers are the copies of the engine. When all {floor ? floor.cap : "the"} boards are taken, new players line up. Wait times are estimates
         from the games on the boards and the time controls ahead in line{floor?.measured ? `, adjusted using ${floor.measured} finished ${floor.measured === 1 ? "game" : "games"}` : ""}.
       </figcaption>
     </figure>

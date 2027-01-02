@@ -56,7 +56,7 @@ function engineNote(status: ChessStatusResponse | null): string {
   if (!status) return "Checking on the desktop…";
   if (!status.online) return "The desktop that runs JewelBot is off right now, so the board can't take moves.";
   if (!status.build?.playable) return "The current build can't choose moves yet, so random legal moves stand in.";
-  return `The desktop's current build is ${status.build.commit?.slice(0, 7) ?? "unknown"}.`;
+  return "";
 }
 
 function Taken({ types, color, ahead }: { types: string[]; color: "w" | "b"; ahead: number }) {
@@ -671,7 +671,9 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           : null}
         {strip(bottom)}
         <p className="ch-underboard">
-          <Link href="/chess/read">Read how JewelBot works &rarr;</Link>
+          <Link href="/chess/read" target="_blank">
+            Read how JewelBot works &rarr;<span className="sr-only"> (opens in a new tab)</span>
+          </Link>
         </p>
         <BusyLine />
       </div>
@@ -799,7 +801,7 @@ export default function ChessClient({ saved, soundOn, status, paused, onNewGame,
           </ol>
         ) : null}
 
-        <p className="ch-note">{engineNote(status)}</p>
+        {engineNote(status) ? <p className="ch-note">{engineNote(status)}</p> : null}
       </div>
     </div>
   );

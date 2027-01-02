@@ -378,6 +378,7 @@ html.light .ch-floor,
 .ch-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); margin: 0; padding: 12px 0 0; list-style: none; }
 .ch-tiles li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ch-tiles strong { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ch-tiles .ch-tile-link { width: fit-content; font-size: var(--text-xs); line-height: 1.35; }
 .ch-tiles small { font-size: var(--text-xs); line-height: 1.35; color: var(--text-muted); min-height: 2.7em; }
 .ch-mini { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 1px solid var(--ch-frame); border-radius: var(--radius-sm); overflow: hidden; transition: opacity 300ms ease; animation: ch-fade 300ms ease-out both; }
 .ch-tiles li[data-state="open"] .ch-mini { opacity: 0.35; }
@@ -404,7 +405,7 @@ html.light .ch-floor,
 .ch-token img { width: 30px; height: 30px; border: 1px solid var(--border-default); }
 .ch-token b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--text-strong); color: var(--surface-page); font-family: var(--font-mono); font-size: 10px; line-height: 15px; text-align: center; }
 .ch-token[data-state="off"] { filter: grayscale(1); }
-/* A working gem tips side to side, like a head over a board. */
+/* A working engine's marker tips side to side, like a head over a board. */
 .ch-token[data-state="thinking"] img { animation: ch-ponder 1.6s ease-in-out infinite; }
 @keyframes ch-ponder { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
 

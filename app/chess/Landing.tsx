@@ -39,7 +39,7 @@ export default function Landing() {
     <article className="ch-article">
       <QueueNotice />
       <p className="ch-lede">
-        JewelBot is a chess engine I&rsquo;m writing from scratch in Julia, and it runs on an old desktop in my house. You can play it here or watch other people&rsquo;s games against it. I&rsquo;m still working on it, so check back to see whether it&rsquo;s gotten any better.
+        JewelBot is a chess engine I&rsquo;m writing from scratch in Julia, and it runs on an old desktop in my house. You can play it here or watch other people&rsquo;s games against it. The first version only counted pieces. This one looks much further ahead and has learned to judge a position, and it&rsquo;s a lot harder to beat.
       </p>
 
       <div className="ch-act" data-live={onLichess(floor)}>
@@ -68,13 +68,16 @@ export default function Landing() {
 
       <h2>The desktop right now</h2>
       <p>
-        Everything here runs on that one computer. It has room for a handful of games at once, with three copies of the engine shared between them. When a move comes in, whichever engine is free takes that board, thinks, sends its reply and then waits for the next one.
+        Everything here runs on that one computer, which has four cores and room for three games. In two of them JewelBot also thinks during your turn. It guesses your reply and starts on its answer, so if the guess was right it already has a head start. The third game only gets its own turns, because there aren&rsquo;t enough cores for all three to think the whole time.
+      </p>
+      <p>
+        During the day one of the boards can go to a game on Lichess, if nobody here needs it.
       </p>
       <Floor figure={1} />
 
       <h2>How long it thinks</h2>
       <p>
-        You pick the time control and JewelBot has to work with it. Before each move it sets a budget based on what&rsquo;s left on its clock, so the time it spends changes during a game. It searches one half-move deeper at a time and stops once it doesn&rsquo;t expect the next depth to fit.
+        You pick the time control and JewelBot has to work with it. Before each move it gets a budget based on what&rsquo;s left on its clock, so the time it spends changes during a game. It looks one half-move deeper at a time until the budget runs out. Moves from its opening book take no time at all.
       </p>
       <ThinkTool figure={2} />
 
@@ -82,7 +85,7 @@ export default function Landing() {
 
       <h2>How it works</h2>
       <p>
-        I wrote a longer explanation of how it searches and scores positions, how it stores a board in 64-bit numbers, and where it still messes up. It has positions you can step through. <TextLink href="/chess/read">Read about how JewelBot works</TextLink>.
+        I wrote a longer explanation of how it searches, how it learned to judge a position, how it stores a board in 64-bit numbers, and how you might beat it. It has positions you can step through. <TextLink href="/chess/read">Read about how JewelBot works</TextLink>.
       </p>
     </article>
   );

@@ -54,22 +54,22 @@ The knight started as Shuhmi's "Chess Set" model on Sketchfab. I smoothed it, ho
 
   {
     title: "JewelBot",
-    summary: "A chess engine written in Julia, playing on Lichess as JewelBot, being taught to judge positions with a learned evaluation.",
-    description: `**JewelBot** is a chess engine I'm writing from scratch in **Julia**. It uses bitboards, and it searches with negamax and alpha-beta pruning, MVV-LVA move ordering, quiescence search and iterative deepening. It speaks UCI, so any chess GUI can play it.
+    summary: "A chess engine written in Julia that judges positions with a small neural network. It plays on this site and on Lichess.",
+    description: `**JewelBot** is a chess engine I'm writing from scratch in **Julia**. It uses bitboards and searches with alpha-beta pruning, a shared transposition table, late move reductions, null-move pruning and quiescence search, and it can run on several cores at once. It speaks UCI, so any chess GUI can play it.
 
-To measure it, I have it play matches against Stockfish limited to 1320 Elo in Cute Chess, with a fixed time control and a book of opening positions, so I can repeat the same experiment after every change. The first version scored about even with that opponent.
+It judges a position with a small neural network that I trained on about 248 million positions from the Lichess evaluation database, all scored by Stockfish. A move only changes two or three pieces, so the network updates its sums instead of starting over, which is what keeps it fast.
 
-Right now its evaluation only counts material, so it has no sense of where pieces belong. That's what I'm fixing next, with a piece-square-table evaluation trained on positions using Texel tuning, which later becomes the first layer of a small neural network.
+To measure it, I have each version play about 100 games against Stockfish held to a set rating. The first version, which only counted pieces, came out around 1250. Version 1.2 comes out around 2950, give or take 50, on Stockfish's scale.
 
-It plays on Lichess as the bot account JewelBot: https://lichess.org/@/JewelBot
+It runs on an old desktop in my house, which has room for three games at a time. In the evenings it plays other bots on Lichess, and during the day it takes challenges there when a board is free: https://lichess.org/@/JewelBot
 
 You can also play it right here on this site: https://www.bennett-anderson.com/chess
 
-To see how it searches, scores positions and spends its time, read how it works: https://www.bennett-anderson.com/chess/read
+To see how it searches, judges positions and spends its time, read how it works: https://www.bennett-anderson.com/chess/read
 
-**Built with** Julia, UCI, lichess-bot, and Cute Chess and Stockfish for testing.`,
+**Built with** Julia, UCI, lichess-bot, and Stockfish for training data and testing.`,
     date: "November 25, 2026",
-    skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Texel Tuning", "Machine Learning"],
+    skills: ["Julia", "Chess Engines", "Search Algorithms", "Bitboards", "UCI", "Neural Networks", "Machine Learning"],
     importantSkills: ["Julia", "Search Algorithms", "Machine Learning"],
     media: "none",
     aiUsage: 50,

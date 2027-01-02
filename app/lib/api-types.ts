@@ -103,7 +103,12 @@ export type ChessSearch = {
 /** How long JewelBot meant to think. `wantedMs` is its own time rule; `budgetMs` is that after the site's cap. */
 export type ChessTiming = { mode: "fixed" | "clock"; budgetMs: number; wantedMs: number; clockMs?: number; incrementMs?: number };
 
-export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null; timing?: ChessTiming };
+export type ChessReply = { uci: string; san: string; by: "jewel" | "random"; ms: number; search?: ChessSearch | null; timing?: ChessTiming;
+  /** It goes on thinking during your turn. */
+  ahead?: boolean;
+  /** You played the move it expected, and this is how long it had already thought about it. */
+  ponderedMs?: number;
+};
 
 export type ChessMoveResponse =
   /** `reply.by: "random"` means Jewel could not answer and a random legal move stood in. */
@@ -114,8 +119,8 @@ export type ChessMoveResponse =
 /** JewelBot's results on this site, kept by the desktop. `recent` is oldest first. */
 export type ChessRecord = { wins: number; losses: number; draws: number; recent: Array<"W" | "L" | "D">; since: string | null };
 
-/** A version that can be played. Each keeps its own record. */
-export type ChessVersion = { version: string; current: boolean; commit: string | null; committedAt: string | null; record: ChessRecord };
+/** Each version keeps its own record. `retired`: listed for that record, no longer played here. */
+export type ChessVersion = { version: string; current: boolean; commit: string | null; committedAt: string | null; record: ChessRecord; retired?: boolean };
 
 export type ChessStatusResponse = {
   online: boolean;
@@ -164,8 +169,16 @@ export type ChessFloorResponse = {
   playing: number;
   /** Free boards being held for the front of the line. */
   held: number;
-  boards: Array<{ slot: number; serial: number; tc: string; fen: string; last: string | null; plies: number; jewel: "white" | "black" | null; thinking: boolean; seconds: number }>;
-  engines: Array<{ engine: number; state: "idle" | "thinking" | "starting" | "off"; board?: number | null; depth?: number; ms?: number; budgetMs?: number }>;
+  boards: Array<{ slot: number; serial: number; tc: string; fen: string; last: string | null; plies: number; jewel: "white" | "black" | null; thinking: boolean; seconds: number;
+    /** JewelBot may think on the other side's turn here. */
+    ahead?: boolean;
+    /** A game on Lichess, and where to watch it. */
+    lichess?: string | null;
+  }>;
+  engines: Array<{ engine: number; state: "idle" | "thinking" | "starting" | "off"; board?: number | null; depth?: number; ms?: number; budgetMs?: number;
+    /** Idle, but thinking ahead during the visitor's turn on `board`. */
+    pondering?: boolean;
+  }>;
   queue: Array<{ tc: string; ready: boolean; waitSeconds: number }>;
   canStart: boolean;
   /** Estimated wait for someone joining now. */
@@ -185,6 +198,8 @@ export type ChessMode = {
   since: string | null;
   /** `on`: the hours are being followed. `nextStart` and `nextEnd` are Unix seconds. */
   schedule: { start: string; end: string; on: boolean; zone: string; nextStart: number; nextEnd: number };
+  /** Lichess challenges accepted beside the games here. `capped`: today's Lichess games are used up, so the evening hours are skipped. */
+  day?: { on: boolean; start: string; accepting: boolean; games: number; cap: number; capped: boolean };
 };
 
 export type ChessQueueResponse =
